@@ -9,19 +9,21 @@ import RootReducer from './services/Storage/RootReducer';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const store = createStore(RootReducer);
-const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <GoogleOAuthProvider clientId={googleClientId}>
+      {googleClientId ? (
+        <GoogleOAuthProvider clientId={googleClientId}>
+          <App />
+        </GoogleOAuthProvider>
+      ) : (
         <App />
-      </GoogleOAuthProvider>
+      )}
     </Provider>
   </React.StrictMode>
 );
 
 reportWebVitals();
-
-

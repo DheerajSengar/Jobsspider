@@ -1,180 +1,150 @@
 var express = require('express');
 var router = express.Router();
-var upload = require('./multer');
-var pool = require('./pool');
+var {
+  CompanyJob,
+  Company,
+  Category,
+  SubCategory,
+  RequiredSkill,
+  City,
+  getNextSequence,
+} = require('../db/mongo');
 var { verifyAdmin } = require('../middleware/authMiddleware');
 
-/* POST submit company job */
-router.post('/submit_companyjobs', verifyAdmin, function (req, res, next) {
-    try {
-        pool.query(
-            `INSERT INTO company_jobs 
-            (companyid, categoryid, subcategoryid, skills, educationqualification,benifits, experience, jobdeatails, jobtype, minsalary, maxsalary, schedule, worklocationcity, supplementalpay, postdate, applicationdeadline, expectedstart, applicationquestion, contactperson, emailaddress, mobileno)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-                req.body.companyid, req.body.categoryid, req.body.subcategoryid, req.body.skills, req.body.educationqualification, req.body.benifits,
-                req.body.experience, req.body.jobdeatails, req.body.jobtype, req.body.minsalary, req.body.maxsalary, req.body.schedule,
-                req.body.worklocationcity, req.body.supplementalpay, req.body.postdate,
-                req.body.applicationdeadline, req.body.expectedstart, req.body.applicationquestion, req.body.contactperson,
-                req.body.emailaddress, req.body.mobileno
-            ],
-            function (error, result) {
-                if (error) {
-                    console.error(error);
-                    res.status(500).json({ status: false, message: 'Database Error... Please Contact with DBA...' });
-                } else {
-                    res.status(200).json({ status: true, message: 'Job posted successfully' });
-                }
-            }
-        );
-    } catch (e) {
-        res.status(500).json({ status: false, message: 'There is a Technical issue... Please contact the server Administrator...' });
-    }
-});
-
-
-
-router.get('/fetch_all_category', function (req, res, next) {
-    pool.query('select * from category', function (error, result) {
-
-        if (error) {
-            console.log("error")
-            res.status(500).json({ status: false, message: 'database error:pls contacr with database administartor' });
-        }
-
-        else {
-            console.log("success")
-            res.status(200).json({ data: result, status: true, message: 'success' });
-        }
-
+router.post('/submit_companyjobs', verifyAdmin, async function (req, res) {
+  try {
+    const jobid = await getNextSequence('jobid');
+    await CompanyJob.create({
+      jobid,
+      companyid: Number(req.body.companyid),
+      categoryid: Number(req.body.categoryid),
+      subcategoryid: Number(req.body.subcategoryid),
+      skills: req.body.skills,
+      educationqualification: req.body.educationqualification,
+      benifits: req.body.benifits,
+      experience: req.body.experience,
+      jobdeatails: req.body.jobdeatails,
+      jobtype: req.body.jobtype,
+      minsalary: Number(req.body.minsalary) || 0,
+      maxsalary: Number(req.body.maxsalary) || 0,
+      schedule: req.body.schedule,
+      worklocationcity: req.body.worklocationcity,
+      supplementalpay: req.body.supplementalpay,
+      postdate: req.body.postdate ? new Date(req.body.postdate) : new Date(),
+      applicationdeadline: req.body.applicationdeadline ? new Date(req.body.applicationdeadline) : new Date(Date.now() + 30 * 86400000),
+      expectedstart: req.body.expectedstart ? new Date(req.body.expectedstart) : new Date(Date.now() + 45 * 86400000),
+      applicationquestion: req.body.applicationquestion,
+      contactperson: req.body.contactperson,
+      emailaddress: req.body.emailaddress,
+      mobileno: req.body.mobileno,
     });
-
+    res.status(200).json({ status: true, message: 'Company Job Submitted Successfully' });
+  } catch (e) {
+    console.error('Error:', e);
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
-router.post('/fetch_all_subcategory', function (req, res, next) {
-
-    pool.query('select * from subcategory where categoryid=?', [req.body.categoryid], function (error, result) {
-        if (error) {
-            console.log("error")
-            res.status(500).json({ status: false, message: 'database error:pls contacr with database administartor' });
-        }
-
-        else {
-            console.log("success")
-            res.status(200).json({ data: result, status: true, message: 'success' });
-        }
-
-    });
-
+router.get('/fetch_all_category', async function (req, res) {
+  try {
+    const data = await Category.find({}).sort({ categoryid: 1 }).lean();
+    res.status(200).json({ status: true, message: 'Success', data });
+  } catch (e) {
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
-
-// Add this route to your existing routes file
-router.post('/fetch_skills_by_subcategory', function (req, res, next) {
-    console.log("start")
-    pool.query('select * from requiredskills where subcategoryid=?', [req.body.subcategoryid], function (error, result) {
-        console.log("end", result)
-        if (error) {
-            console.log("error")
-            res.status(500).json({ status: false, message: 'database error:pls contact with database administrator' });
-        } else {
-            console.log("success")
-            res.status(200).json({ data: result, status: true, message: 'success' });
-        }
-    });
+router.post('/fetch_all_subcategory', async function (req, res) {
+  try {
+    const data = await SubCategory.find({ categoryid: Number(req.body.categoryid) }).lean();
+    res.status(200).json({ status: true, message: 'Success', data });
+  } catch (e) {
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
-
-
-router.get('/fetch_all_city', function (req, res, next) {
-    pool.query('select * from city', function (error, result) {
-
-        if (error) {
-            console.log("error")
-            res.status(500).json({ status: false, message: 'database error:pls contacr with database administartor' });
-        }
-
-        else {
-            console.log("success")
-            res.status(200).json({ data: result, status: true, message: 'success' });
-        }
-
-    });
-
+router.post('/fetch_skills_by_subcategory', async function (req, res) {
+  try {
+    const data = await RequiredSkill.find({ subcategoryid: Number(req.body.subcategoryid) }).lean();
+    res.status(200).json({ status: true, message: 'Success', data });
+  } catch (e) {
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
-
-
-
-
-
-
-router.get('/display_all', function (req, res, next) {
-    try {
-        pool.query("select C.*, CM.companyname, CM.logo as companylogo, (select CA.categoryname from category CA where CA.categoryid=C.categoryid) as categoryname, (select SC.subcategoryname from subcategory SC where SC.subcategoryid=C.subcategoryid) as subcategoryname from company_jobs C INNER JOIN companies CM ON C.companyid = CM.companyid", function (error, result) {
-            if (error) {
-                console.log(error)
-                res.status(500).json({ status: false, message: 'Database Error...pls Contact with DBA...' })
-            }
-            else {
-                res.status(200).json({ status: true, message: 'Success', data: result })
-            }
-        })
-    }
-    catch (e) {
-        res.status(200).json({ status: false, message: 'There is Technical issue...pls contact with server Admistrator... ' })
-    }
-
+router.get('/fetch_all_city', async function (req, res) {
+  try {
+    const data = await City.find({}).sort({ cityid: 1 }).lean();
+    res.status(200).json({ status: true, message: 'Success', data });
+  } catch (e) {
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
-router.post('/edit_companyjobs_data', verifyAdmin, function (req, res, next) {
-    try {
-        pool.query("update company_jobs set companyid=?, categoryid=?, subcategoryid=?, skills=?, educationqualification=?,benifits=?, experience=?, jobdeatails=?, jobtype=?, minsalary=?, maxsalary=?, schedule=?, worklocationcity=?, supplementalpay=?, postdate=?, applicationdeadline=?, expectedstart=?, applicationquestion=?, contactperson=?, emailaddress=?, mobileno=? where jobid=?", [req.body.companyid, req.body.categoryid, req.body.subcategoryid, req.body.skills, req.body.educationqualification, req.body.benifits,
-            req.body.experience, req.body.jobdeatails, req.body.jobtype, req.body.minsalary, req.body.maxsalary, req.body.schedule,
-            req.body.worklocationcity, req.body.supplementalpay, req.body.postdate,
-            req.body.applicationdeadline, req.body.expectedstart, req.body.applicationquestion, req.body.contactperson,
-            req.body.emailaddress, req.body.mobileno, req.body.jobid], function (error, result) {
-            if (error) {
-                console.log(error)
-                res.status(500).json({ status: false, message: 'Database Error...pls Contact with DBA...' })
-            }
-            else {
-                res.status(200).json({ status: true, message: 'Job details updated successfully' })
-            }
-        })
-    }
-    catch (e) {
-        res.status(200).json({ status: false, message: 'There is Technical issue...pls contact with server Admistrator... ' })
-    }
+router.get('/display_all', async function (req, res) {
+  try {
+    const [jobs, companies, cats, subs] = await Promise.all([
+      CompanyJob.find({}).sort({ jobid: -1 }).lean(),
+      Company.find({}).lean(),
+      Category.find({}).lean(),
+      SubCategory.find({}).lean(),
+    ]);
+    const compMap = new Map(companies.map((c) => [c.companyid, c.companyname]));
+    const catMap = new Map(cats.map((c) => [c.categoryid, c.categoryname]));
+    const subMap = new Map(subs.map((s) => [s.subcategoryid, s.subcategoryname]));
 
+    const data = jobs.map((j) => ({
+      ...j,
+      companyname: compMap.get(j.companyid) || '',
+      categoryname: catMap.get(j.categoryid) || '',
+      subcategoryname: subMap.get(j.subcategoryid) || '',
+    }));
+    res.status(200).json({ status: true, message: 'Success', data });
+  } catch (e) {
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
-// Fetch single job by ID
-router.post('/fetch_job_by_id', function (req, res, next) {
-    try {
-        const { jobid } = req.body;
-        if (!jobid) {
-            return res.status(400).json({ status: false, message: 'Job ID is required' });
-        }
-
-        pool.query(
-            "SELECT C.*, CM.companyname, CM.logo as companylogo, CM.aboutcompany, CM.companyaddress, CM.contactperson, CM.emailid as company_email, CM.mobileno as company_mobile, (select CA.categoryname from category CA where CA.categoryid=C.categoryid) as categoryname, (select SC.subcategoryname from subcategory SC where SC.subcategoryid=C.subcategoryid) as subcategoryname FROM company_jobs C INNER JOIN companies CM ON C.companyid = CM.companyid WHERE C.jobid = ?",
-            [jobid],
-            function (error, result) {
-                if (error) {
-                    console.log(error);
-                    res.status(500).json({ status: false, message: 'Database Error... Please contact DBA.' });
-                } else if (result.length === 0) {
-                    res.status(404).json({ status: false, message: 'Job not found' });
-                } else {
-                    res.status(200).json({ status: true, message: 'Success', data: result[0] });
-                }
-            }
-        );
-    } catch (e) {
-        res.status(500).json({ status: false, message: 'There is a Technical issue... Please contact the server Administrator.' });
-    }
+router.post('/edit_companyjobs_data', verifyAdmin, async function (req, res) {
+  try {
+    await CompanyJob.updateOne(
+      { jobid: Number(req.body.jobid) },
+      {
+        $set: {
+          companyid: Number(req.body.companyid),
+          categoryid: Number(req.body.categoryid),
+          subcategoryid: Number(req.body.subcategoryid),
+          skills: req.body.skills,
+          educationqualification: req.body.educationqualification,
+          benifits: req.body.benifits,
+          experience: req.body.experience,
+          jobdeatails: req.body.jobdeatails,
+          jobtype: req.body.jobtype,
+          minsalary: Number(req.body.minsalary) || 0,
+          maxsalary: Number(req.body.maxsalary) || 0,
+          schedule: req.body.schedule,
+          worklocationcity: req.body.worklocationcity,
+          supplementalpay: req.body.supplementalpay,
+          applicationquestion: req.body.applicationquestion,
+          contactperson: req.body.contactperson,
+          emailaddress: req.body.emailaddress,
+          mobileno: req.body.mobileno,
+        },
+      }
+    );
+    res.status(200).json({ status: true, message: 'Company Job Updated Successfully' });
+  } catch (e) {
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
+router.post('/fetch_job_by_id', async function (req, res) {
+  try {
+    const job = await CompanyJob.findOne({ jobid: Number(req.body.jobid) }).lean();
+    res.status(200).json({ status: true, message: 'Success', data: job ? [job] : [] });
+  } catch (e) {
+    res.status(500).json({ status: false, message: 'Database Error' });
+  }
+});
 
 module.exports = router;

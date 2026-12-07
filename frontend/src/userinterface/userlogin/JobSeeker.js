@@ -1,100 +1,112 @@
-import * as React from 'react';
-import Button from '@mui/material/Button';
-import { homeStyles } from "./HomeCss";
-import  Grid  from '@mui/material/Grid2';
- import welcome from '../../assets/welcome.png'
-import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { Box, Button, Paper, Typography } from "@mui/material";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import BusinessIcon from "@mui/icons-material/Business";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+
 export default function JobSeeker() {
-    const classes = homeStyles();
-  
-    const navigate=useNavigate()
-    const location=useSelector(state=>state.user)
-    var status=location?.status
-    const handleJobSeeker=()=>{
-      if(status === "Mobile")
-      navigate("/mobileotp")
-      else
-      navigate("/emailverify")
+  const navigate = useNavigate();
+  const location = useSelector((state) => state.user);
+  const status = location?.status;
 
-    }
+  const handleJobSeeker = () => {
+    if (status === "Mobile") navigate("/mobileotp");
+    else navigate("/emailverify");
+  };
 
-    const handleEmployer=()=>{
-      // Navigate to company login or registration for recruiters
-      navigate("/loginpage")
-    }
+  const handleEmployer = () => {
+    navigate("/companylogin");
+  };
+
   return (
-    <div style={{backgroundColor:"linear-gradient(135deg, #667eea 0%, #764ba2 100%)", minHeight: '100vh'}}>
-      <div style={{display:"flex",justifyContent:"center", padding: '20px 0'}}>
-    <div style={{ display: 'flex', alignItems: 'center'}} >
-              <div style={{ marginRight: 12 }}>
-                <img src='/spider.png' style={{ width: 48, height: 48 }} alt="JobsSpider Logo" />
-              </div>
-              <div style={{ fontWeight: 800, fontSize: 28, color: '#ffffff' }}  >
-                JobsSpider
-              </div>
-            </div>
-    </div>
+    <Box
+      sx={{
+        bgcolor: "#f8fafc",
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        px: 2,
+        py: 4,
+      }}
+    >
+      <Typography
+        onClick={() => navigate("/")}
+        sx={{
+          fontWeight: 800,
+          fontSize: "1.6rem",
+          color: "#0f172a",
+          cursor: "pointer",
+          mb: 3,
+          letterSpacing: "-0.02em",
+        }}
+      >
+        JobsSpider
+      </Typography>
 
-
-    <div className={classes.root }style={{display:"flex", justifyContent:"center"}}>
-      
-    <div  className={classes.box} style={{width:480,height:420, backgroundColor: 'white',borderRadius:16,boxShadow:'0 20px 60px rgba(0,0,0,0.3)'}} >
-      <div style={{backgroundColor:'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', height:200 ,marginBottom:20,borderRadius:'16px 16px 0 0'}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'center', paddingTop: 20}}>
-        <img src={welcome} style={{width:120, marginBottom: "8px"}} alt="Welcome Illustration" />
-      
-        </div>
-        
-        <div style={{textAlign:'center',fontSize:28 ,color:"white",fontWeight:800}}><b>Welcome</b></div>
-        </div>
-        <div style={{ fontWeight: 700, fontFamily: "Ubuntu", fontSize: "18px", marginBottom: 12, textAlign: 'center', color: '#2d3748' }}>
+      <Paper
+        elevation={0}
+        sx={{
+          width: "100%",
+          maxWidth: 440,
+          p: { xs: 3, sm: 4.5 },
+          borderRadius: 3.5,
+          bgcolor: "#ffffff",
+          border: "1px solid #e2e8f0",
+          boxShadow: "0 16px 36px rgba(15, 23, 42, 0.06)",
+          textAlign: "center",
+        }}
+      >
+        <Typography sx={{ fontWeight: 800, fontSize: "1.6rem", color: "#0f172a" }}>
+          Welcome
+        </Typography>
+        <Typography sx={{ mt: 1, fontSize: "0.95rem", fontWeight: 600, color: "#334155" }}>
           Ready to take the next step?
-        </div>
-        <div style={{ fontWeight: 400, fontSize: "14px", marginBottom: 24, color: "#718096", textAlign: 'center', padding: '0 20px' }}>
-          Create an account for tools to help you find your dream job
-        </div>
-      <Grid size={12} >
-        <Button 
-          style={{
-            marginBottom:'12px', 
-            fontFamily:'Ubuntu',
-            borderRadius:"8px",
-            padding: '12px',
-            fontWeight: 700,
-            fontSize: '16px',
-            border: '2px solid #667eea',
-            color: '#667eea'
-          }} 
-          fullWidth 
-          variant="outlined" 
-          onClick={handleJobSeeker}
-        >
-          Jobseeker
-        </Button>
-    </Grid>
-    <Grid size={12} >
-        <Button 
-          style={{
-            marginBottom:'12px', 
-            fontFamily:'Ubuntu',
-            borderRadius:"8px",
-            padding: '12px',
-            fontWeight: 700,
-            fontSize: '16px',
-            border: '2px solid #667eea',
-            color: '#667eea'
-          }}
-          fullWidth 
-          variant="outlined"
-          onClick={handleEmployer}
-        >
-          Employer
-        </Button>
-    </Grid>
+        </Typography>
+        <Typography sx={{ mt: 0.75, mb: 3.5, fontSize: "0.85rem", color: "#64748b" }}>
+          Choose how you want to continue with JobsSpider.
+        </Typography>
 
-    </div>
-    </div>
-    </div>
+        <Button
+          fullWidth
+          variant="contained"
+          startIcon={<PersonOutlineIcon />}
+          onClick={handleJobSeeker}
+          sx={{
+            mb: 1.5,
+            py: 1.4,
+            borderRadius: 2.5,
+            textTransform: "none",
+            fontWeight: 700,
+            fontSize: "0.95rem",
+            bgcolor: "#0f172a",
+            boxShadow: "none",
+            "&:hover": { bgcolor: "#1e293b", boxShadow: "none" },
+          }}
+        >
+          Continue as Jobseeker
+        </Button>
+
+        <Button
+          fullWidth
+          variant="outlined"
+          startIcon={<BusinessIcon />}
+          onClick={handleEmployer}
+          sx={{
+            py: 1.4,
+            borderRadius: 2.5,
+            textTransform: "none",
+            fontWeight: 700,
+            fontSize: "0.95rem",
+            borderColor: "#cbd5e1",
+            color: "#0f172a",
+            "&:hover": { borderColor: "#0f172a", bgcolor: "#f8fafc" },
+          }}
+        >
+          Continue as Employer
+        </Button>
+      </Paper>
+    </Box>
   );
 }

@@ -15,48 +15,62 @@ import WorkOutlineIcon from "@mui/icons-material/WorkOutline";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { useNavigate } from "react-router-dom";
 import { getData } from "../../services/api/FetchNodeServices";
-import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
 
 const defaultSkills = [
-  { skillid: 1, categoryid: 1, subcategoryid: 1, skills: "Information Technology (IT) - Full Stack Developer" },
+  { skillid: 1, categoryid: 1, subcategoryid: 1, skills: "Full Stack Developer (MERN)" },
   { skillid: 2, categoryid: 1, subcategoryid: 1, skills: "Frontend Developer (React.js / Next.js)" },
-  { skillid: 3, categoryid: 1, subcategoryid: 1, skills: "Backend Developer (Node.js / Java / Python)" },
-  { skillid: 4, categoryid: 1, subcategoryid: 2, skills: "Data Science & Data Analyst" },
-  { skillid: 5, categoryid: 2, subcategoryid: 3, skills: "Sales & Marketing - Digital Marketing" },
-  { skillid: 6, categoryid: 2, subcategoryid: 4, skills: "Business Development & Sales Executive" },
-  { skillid: 7, categoryid: 3, subcategoryid: 5, skills: "Finance & Accounting - GST / Tally" },
-  { skillid: 8, categoryid: 4, subcategoryid: 6, skills: "Human Resources (HR) & Talent Acquisition" },
-  { skillid: 9, categoryid: 5, subcategoryid: 7, skills: "Design & Creative - UI/UX Designer" },
-  { skillid: 10, categoryid: 1, subcategoryid: 1, skills: "MERN Stack Developer" }
+  { skillid: 3, categoryid: 1, subcategoryid: 1, skills: "Backend Developer (Node.js / Express)" },
+  { skillid: 4, categoryid: 1, subcategoryid: 2, skills: "Data Analyst & SQL" },
+  { skillid: 5, categoryid: 2, subcategoryid: 3, skills: "Digital Marketing & SEO" },
+  { skillid: 6, categoryid: 2, subcategoryid: 4, skills: "Sales Executive & Client Relations" },
+  { skillid: 7, categoryid: 3, subcategoryid: 5, skills: "Accountant & Tally / GST" },
+  { skillid: 8, categoryid: 4, subcategoryid: 6, skills: "HR Executive & Recruitment" },
+  { skillid: 9, categoryid: 5, subcategoryid: 7, skills: "UI/UX Designer (Figma)" },
+];
+
+const experienceOptions = [
+  { expid: "", exp: "Any Experience" },
+  { expid: 0, exp: "Fresher (0 yrs)" },
+  { expid: 1, exp: "1 year" },
+  { expid: 2, exp: "2 years" },
+  { expid: 3, exp: "3 years" },
+  { expid: 4, exp: "4 years" },
+  { expid: 5, exp: "5+ years" },
+];
+
+const workLocations = [
+  { cityid: 1, cityname: "Bengaluru" },
+  { cityid: 2, cityname: "Mumbai" },
+  { cityid: 3, cityname: "New Delhi" },
+  { cityid: 4, cityname: "Noida" },
+  { cityid: 5, cityname: "Gurugram" },
+  { cityid: 6, cityname: "Hyderabad" },
+  { cityid: 7, cityname: "Pune" },
+  { cityid: 8, cityname: "Chennai" },
+  { cityid: 9, cityname: "Indore" },
+  { cityid: 10, cityname: "Kolkata" },
 ];
 
 export default function SearchBarComponent({ param_skill, refresh, setRefresh, exp, setExp }) {
   const navigate = useNavigate();
-  const theme = useTheme();
-  const matches = useMediaQuery(theme.breakpoints.down('sm'));
-  
-  const [skill, setSkill] = useState(null);
-  const [topSkill, setTopSkill] = useState(defaultSkills);
-  const [expr, setExpr] = useState(0);
-  const [location, setLocation] = useState(null);
-  const [keyword, setKeyword] = useState('');
 
-  const fetchAllSkill = async () => {
-    try {
-      const res = await getData('userinterface/fetch_all_skills');
-      if (res && res.data && Array.isArray(res.data) && res.data.length > 0) {
-        setTopSkill(res.data);
-      } else {
-        setTopSkill(defaultSkills);
-      }
-    } catch (error) {
-      console.error('Error fetching skills:', error);
-      setTopSkill(defaultSkills);
-    }
-  };
+  const [skill, setSkill] = useState(null);
+  const [skillInput, setSkillInput] = useState("");
+  const [topSkill, setTopSkill] = useState(defaultSkills);
+  const [expr, setExpr] = useState("");
+  const [location, setLocation] = useState(null);
 
   useEffect(() => {
+    const fetchAllSkill = async () => {
+      try {
+        const res = await getData("userinterface/fetch_all_skills");
+        if (res && Array.isArray(res.data) && res.data.length > 0) {
+          setTopSkill(res.data);
+        }
+      } catch {
+        setTopSkill(defaultSkills);
+      }
+    };
     fetchAllSkill();
   }, []);
 
@@ -67,297 +81,194 @@ export default function SearchBarComponent({ param_skill, refresh, setRefresh, e
   }, [param_skill?.skillid, param_skill?.skills, param_skill?.categoryid, param_skill?.subcategoryid]);
 
   const handleSearch = () => {
-    const tskill = skill ? { ...skill } : {};
-    tskill['exp'] = exp !== undefined ? exp : expr;
+    const params = {};
+    if (skill && typeof skill === "object") {
+      if (skill.categoryid) params.categoryid = skill.categoryid;
+      if (skill.subcategoryid) params.subcategoryid = skill.subcategoryid;
+      if (skill.skillid) params.skillid = skill.skillid;
+      if (skill.skills) params.skills = skill.skills;
+    } else if (skillInput.trim()) {
+      params.keyword = skillInput.trim();
+    }
+
+    const activeExp = exp !== undefined && exp !== null ? exp : expr;
+    if (activeExp !== "" && activeExp !== null && activeExp !== undefined) {
+      params.exp = activeExp;
+    }
     if (location?.cityname) {
-      tskill.location = location.cityname;
+      params.location = location.cityname;
     }
-    if (keyword && keyword.trim()) {
-      tskill.keyword = keyword.trim();
-    }
-    const queryString = new URLSearchParams(tskill).toString();
-    navigate(`/searchjobs?${queryString}`);
-    
+
+    const queryString = new URLSearchParams(params).toString();
+    navigate(queryString ? `/searchjobs?${queryString}` : "/searchjobs");
+
     if (setRefresh) {
       setRefresh(!refresh);
     }
   };
-  const experience = [
-    { expid: 0, exp: "Fresher" },
-    { expid: 1, exp: "1 year" },
-    { expid: 2, exp: "2 years" },
-    { expid: 3, exp: "3 years" },
-    { expid: 4, exp: "4 years" },
-    { expid: 5, exp: "5 years" },
-    { expid: 6, exp: "6 years" },
-    { expid: 7, exp: "7 years" },
-    { expid: 8, exp: "8 years" },
-    { expid: 9, exp: "9+ years" },
-  ];
-
-  const worklocation = [
-    { cityid: 1, cityname: "Mumbai" },
-    { cityid: 2, cityname: "Delhi" },
-    { cityid: 3, cityname: "Bangalore" },
-    { cityid: 4, cityname: "Hyderabad" },
-    { cityid: 5, cityname: "Chennai" },
-    { cityid: 6, cityname: "Pune" },
-    { cityid: 7, cityname: "Kolkata" },
-    { cityid: 8, cityname: "Ahmedabad" },
-    { cityid: 9, cityname: "Jaipur" },
-  ];
 
   const CustomPopper = (props) => (
     <Popper
       {...props}
-      modifiers={[
-        {
-          name: "offset",
-          options: {
-            offset: [0, 10],
-          },
-        },
-      ]}
-      style={{
-        ...props.style,
-        width: 320,
-        overflowY: "auto",
-        zIndex: 1200,
-      }}
+      modifiers={[{ name: "offset", options: { offset: [0, 10] } }]}
+      sx={{ zIndex: 1300 }}
     />
   );
 
   return (
-    <div style={{ padding: "15px", width: matches ? "auto" : "780px" }}>
+    <div style={{ width: "100%" }}>
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "flex-start",
-          backgroundColor: "white",
-          padding: "12px 14px",
-          borderRadius: "14px",
-          gap: "10px",
-          border: "1px solid #e5eaf1",
-          boxShadow: "0 12px 28px rgba(32, 48, 74, 0.10)",
+          backgroundColor: "#ffffff",
+          border: "1px solid #cbd5e1",
+          padding: "8px 10px 8px 16px",
+          borderRadius: "12px",
+          width: "100%",
+          boxSizing: "border-box",
+          gap: "12px",
+          boxShadow: "0 10px 30px rgba(15, 23, 42, 0.06)",
         }}
       >
-        {/* Skill / Stream Autocomplete */}
-
+        {/* Stream / Skill */}
         <Autocomplete
-          fullWidth
-          value={skill}
-          sx={{ flex: 1.2 }}
+          freeSolo
+          sx={{ flex: 1.25, minWidth: 160 }}
           options={topSkill}
-          isOptionEqualToValue={(option, value) => {
-            if (!option || !value) return false;
-            return option.skillid === value.skillid || option.skills === value.skills;
-          }}
-          onChange={(event, newValue) => {
-            setSkill(newValue);
-          }}
+          value={skill}
+          onInputChange={(_e, val) => setSkillInput(val)}
+          onChange={(_e, newValue) => setSkill(newValue)}
+          isOptionEqualToValue={(option, value) =>
+            Boolean(option && value && (option.skillid === value.skillid || option.skills === value.skills))
+          }
           PopperComponent={CustomPopper}
           autoHighlight
           getOptionLabel={(option) => {
             if (!option) return "";
-            if (typeof option === 'string') return option;
+            if (typeof option === "string") return option;
             return option.skills || option.categoryname || "";
           }}
           renderOption={(props, option) => (
-            <Box
-              component="li"
-              {...props}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-                fontSize: 13,
-                padding: "8px 12px"
-              }}
-            >
-              <SearchIcon sx={{ color: "#8395a7", fontSize: 18 }} />
+            <Box component="li" {...props} sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: 13, py: 1 }}>
+              <SearchIcon sx={{ color: "#64748b", fontSize: 17 }} />
               {option.skills || option.categoryname}
             </Box>
           )}
           renderInput={(params) => (
             <TextField
               {...params}
-              sx={{
-                "& .MuiInputBase-input": {
-                  outline: "none",
-                  fontSize: "14px",
-                },
-              }}
-              overflow="none"
-              placeholder="Select stream / skill"
+              placeholder="Role or skill (e.g. React)"
               variant="standard"
+              sx={{ "& .MuiInputBase-input": { fontSize: "14px", color: "#0f172a" } }}
               InputProps={{
                 ...params.InputProps,
                 disableUnderline: true,
-
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon sx={{ fontSize: 16 }} />
+                    <SearchIcon sx={{ fontSize: 17, color: "#64748b" }} />
                   </InputAdornment>
                 ),
               }}
             />
           )}
         />
+
         <Divider orientation="vertical" flexItem />
 
-        {/* Experience Autocomplete */}
+        {/* Experience */}
         <Autocomplete
-          sx={{ flexGrow: 1 }}
-          options={experience}
-          onChange={(event, newValue) => {
-            if (newValue) {
-              if (setExp) {
-                setExp(newValue.expid);
-              } else {
-                setExpr(newValue.expid);
-              }
-            }
+          sx={{ flex: 0.9, minWidth: 140 }}
+          options={experienceOptions}
+          onChange={(_e, newValue) => {
+            const val = newValue ? newValue.expid : "";
+            if (setExp) setExp(val);
+            else setExpr(val);
           }}
-          value={experience.find(e => e.expid === (exp !== undefined ? exp : expr)) || experience[0]}
+          value={
+            experienceOptions.find((e) => String(e.expid) === String(exp !== undefined && exp !== null ? exp : expr)) ||
+            experienceOptions[0]
+          }
           PopperComponent={CustomPopper}
           autoHighlight
           getOptionLabel={(option) => option.exp}
           renderOption={(props, option) => (
-            <Box
-              component="li"
-              {...props}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-              }}
-            >
-              <WorkOutlineOutlinedIcon sx={{ color: "#8395a7" }} />
+            <Box component="li" {...props} sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: 13 }}>
+              <WorkOutlineOutlinedIcon sx={{ color: "#64748b", fontSize: 17 }} />
               {option.exp}
             </Box>
           )}
           renderInput={(params) => (
             <TextField
-              sx={{
-                // '& .MuiOutlinedInput-root': {
-                //   '& fieldset': {
-                //     border: 'none',
-                //   },
-                //   '&:hover fieldset': {
-                //     border: 'none',
-                //   },
-                //   '&.Mui-focused fieldset': {
-                //     border: 'none',
-                //   },
-                // },
-                "& .MuiInputBase-input": {
-                  outline: "none",
-                  fontSize: "14px",
-                },
-              }}
               {...params}
-              overflow="none"
-              placeholder="Select experience"
+              placeholder="Experience"
               variant="standard"
+              sx={{ "& .MuiInputBase-input": { fontSize: "14px", color: "#0f172a" } }}
               InputProps={{
                 ...params.InputProps,
                 disableUnderline: true,
-
                 startAdornment: (
                   <InputAdornment position="start">
-                    <WorkOutlineIcon sx={{ fontSize: 15 }} />
+                    <WorkOutlineIcon sx={{ fontSize: 16, color: "#64748b" }} />
                   </InputAdornment>
                 ),
               }}
             />
           )}
         />
+
         <Divider orientation="vertical" flexItem />
-        {/* Location Autocomplete */}
+
+        {/* Location */}
         <Autocomplete
-          sx={{ flexGrow: 1 }}
-          options={worklocation}
+          sx={{ flex: 0.95, minWidth: 140 }}
+          options={workLocations}
           value={location}
-          onChange={(event, newValue) => setLocation(newValue)}
+          onChange={(_e, newValue) => setLocation(newValue)}
           PopperComponent={CustomPopper}
           autoHighlight
-          getOptionLabel={(option) => option.cityname}
+          getOptionLabel={(option) => option.cityname || ""}
           renderOption={(props, option) => (
-            <Box
-              component="li"
-              {...props}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-              }}
-            >
-              <RoomOutlinedIcon sx={{ color: "#8395a7" }} />
+            <Box component="li" {...props} sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: 13 }}>
+              <RoomOutlinedIcon sx={{ color: "#64748b", fontSize: 17 }} />
               {option.cityname}
             </Box>
           )}
           renderInput={(params) => (
             <TextField
               {...params}
-              sx={{
-                "& .MuiInputBase-input": {
-                  outline: "none",
-                  fontSize: "14px",
-                },
-              }}
-              overflow="none"
-              placeholder="Search for an area or city"
+              placeholder="City (e.g. Bengaluru)"
               variant="standard"
+              sx={{ "& .MuiInputBase-input": { fontSize: "14px", color: "#0f172a" } }}
               InputProps={{
                 ...params.InputProps,
                 disableUnderline: true,
-
                 startAdornment: (
                   <InputAdornment position="start">
-                    <PlaceOutlinedIcon sx={{ fontSize: 15 }} />
+                    <PlaceOutlinedIcon sx={{ fontSize: 16, color: "#64748b" }} />
                   </InputAdornment>
                 ),
               }}
             />
           )}
         />
-        <Divider orientation="vertical" flexItem />
-        {/* Keyword Search */}
-        <TextField
-          sx={{ flexGrow: 1 }}
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="Search by keyword (e.g., React, Developer)"
-          variant="standard"
-          InputProps={{
-            disableUnderline: true,
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 15, color: "#8395a7" }} />
-              </InputAdornment>
-            ),
-          }}
-          onKeyPress={(e) => {
-            if (e.key === 'Enter') {
-              handleSearch();
-            }
-          }}
-        />
 
-        {/* Search Button */}
+        {/* Classic Navy Search Button */}
         <Button
           onClick={handleSearch}
+          variant="contained"
           sx={{
-            textTransform: "capitalize",
+            textTransform: "none",
             fontSize: 14,
-            padding: "5px 10px 5px 10px",
-            fontWeight: "bold",
-            backgroundColor: "#bb2e70",
-            color: "#fff",
-            height: "40px",
+            px: 3,
+            fontWeight: 700,
+            bgcolor: "#0f172a",
+            color: "#ffffff",
+            height: 42,
             borderRadius: "9px",
-            "&:hover": { backgroundColor: "#9e215c" },
+            whiteSpace: "nowrap",
+            boxShadow: "none",
+            "&:hover": { bgcolor: "#1e293b", boxShadow: "none" },
           }}
         >
           Search jobs
@@ -366,4 +277,3 @@ export default function SearchBarComponent({ param_skill, refresh, setRefresh, e
     </div>
   );
 }
-

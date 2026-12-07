@@ -1,132 +1,90 @@
-import { Button, Paper } from "@mui/material";
-import { serverURL } from "../../services/api/FetchNodeServices";
-import { useState } from "react";
-import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
+import { Box, Button, Chip, Paper, Typography } from "@mui/material";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { useNavigate } from "react-router-dom";
 
-export default function TwoPeopleHireComponenet() {
+export default function TwoPeopleHireComponent() {
+  const navigate = useNavigate();
 
-  const [btnColor,setBtnColor]=useState('#667eea')
-  const [btnBg,setBtnBg]=useState('#ffffff')
-  const theme = useTheme();
-  const matches = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const handleButtonEnter=()=>{
-    setBtnColor("#ffffff")
-    setBtnBg('linear-gradient(135deg, #667eea 0%, #764ba2 100%)')
-  }
-  const handleButtonLeave=()=>{
-    setBtnColor('#667eea')
-    setBtnBg('#ffffff')
-  }
   return (
     <Paper
-      elevation={4}
-      style={{
-        paddingTop:matches?30:50,
-        paddingBottom:matches?30:50,
-        paddingLeft:matches?20:40,
-        paddingRight:matches?20:40,
-        width: matches?"90%":"80%",
-        height:matches?'auto':380,
-        borderRadius: 24,
-        background:
-          "linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%)",
-        border: `2px solid rgba(102, 126, 234, 0.2)`,
+      elevation={0}
+      sx={{
+        width: "100%",
+        maxWidth: 1120,
+        mx: "auto",
+        borderRadius: 3.5,
+        p: { xs: 3.5, md: 6 },
+        bgcolor: "#f8fafc",
+        border: "1px solid #e2e8f0",
         display: "flex",
-        justifyContent:matches?'space-between':'space-evenly',
-        flexDirection:matches?'column-reverse':'row',
-        alignItems: 'center',
-        boxShadow: '0 10px 40px rgba(102, 126, 234, 0.15)',
-        position: 'relative',
-        overflow: 'hidden'
+        flexDirection: { xs: "column", md: "row" },
+        justifyContent: "space-between",
+        alignItems: { xs: "flex-start", md: "center" },
+        gap: 4,
+        transition: "transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease",
+        "&:hover": {
+          transform: "scale(1.015)",
+          borderColor: "#0f172a",
+          boxShadow: "0 16px 36px rgba(15, 23, 42, 0.07)",
+        },
       }}
     >
-      <div style={{position: 'absolute', top: -50, left: -50, width: 200, height: 200, borderRadius: '50%', background: 'rgba(102, 126, 234, 0.1)', filter: 'blur(50px)'}}></div>
-      <div style={{position: 'absolute', bottom: -30, right: -30, width: 150, height: 150, borderRadius: '50%', background: 'rgba(118, 75, 162, 0.1)', filter: 'blur(40px)'}}></div>
-
-      <div style={{display:'flex',alignItems:'center',justifyContent:'center',marginTop:matches?30:0, position: 'relative', zIndex: 1}} >
-        <img
-          src={`${serverURL}/images/two-people.png`}
-          alt="Two People Hiring Illustration"
-          style={{maxWidth: matches?'100%':'80%', height: 'auto'}}
-        />
-      </div>
-
-<div style={{display:'flex',flexDirection:'column',justifyItems:'center', position: 'relative', zIndex: 1}}>
-      <div style={{ marginTop:matches?20:25 }}>
-        <div
-          style={{
-            color: `#667eea`,
-            fontSize: matches?18:22,
-            fontWeight: 800,
-            background: "rgba(102, 126, 234, 0.1)",
-            borderRadius: 12,
-            display: "flex",
-            justifyContent:matches?'center':'start',
-            alignItems: "center",
-            padding: '8px 16px',
+      <Box sx={{ maxWidth: 620 }}>
+        <Chip
+          label="FOR INDIAN EMPLOYERS"
+          size="small"
+          sx={{
+            bgcolor: "#ffffff",
+            border: "1px solid #e2e8f0",
+            color: "#0f172a",
+            fontWeight: 700,
             letterSpacing: 1,
-            textTransform: 'uppercase',
-            border: '1px solid rgba(102, 126, 234, 0.3)'
+            mb: 2,
           }}
-        >
-          JOBS SPIDER FOR EMPLOYERS
-        </div>
-        </div>
+        />
 
-<div style={{ display: "flex", flexDirection: "column",alignItems:matches?'center':'start',marginTop:matches?30:40}}>
-        <div
-          style={{
-            color: `#1a202c`,
-            fontSize:matches?36: 52,
-            fontWeight: 900,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
+        <Typography
+          sx={{
+            color: "#0f172a",
+            fontSize: { xs: "1.75rem", md: "2.35rem" },
+            fontWeight: 800,
             lineHeight: 1.2,
-            fontFamily: 'Ubuntu'
+            letterSpacing: "-0.025em",
           }}
         >
-          Want to hire ?
-        </div>
+          Hire verified talent across India
+        </Typography>
 
-        <div
-          style={{
-            fontWeight: 600,
-            fontSize:matches?15:18,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            marginTop: 12,
-            color: '#4a5568',
-            textAlign: matches?'center':'left',
-            lineHeight: 1.5
+        <Typography
+          sx={{
+            mt: 1.5,
+            fontSize: { xs: "0.95rem", md: "1.02rem" },
+            color: "#475569",
+            lineHeight: 1.65,
           }}
         >
-          Find the best candidate from 5 crore+ active job seekers!
-        </div>
+          Reach over 5 crore candidates across Bengaluru, Delhi NCR, Mumbai, Pune, and Hyderabad ready for interviews.
+        </Typography>
+      </Box>
 
-        <div style={{ marginTop: matches?25:35 }} onMouseEnter={handleButtonEnter} onMouseLeave={handleButtonLeave}>
-          <Button
-            style={{
-              width:matches?'100%':320,
-              textTransform: "none",
-              fontSize: matches?16:18,
-              fontWeight: 800,
-              border: `2px solid #667eea`,
-              background: btnBg,
-              color:btnColor,
-              borderRadius: 12,
-              padding: '14px 32px',
-              boxShadow: '0 4px 15px rgba(102, 126, 234, 0.3)',
-              transition: 'all 0.3s ease'
-            }}
-          >{`Post Job >`}</Button>
-        </div>
-      </div>
-      </div>
+      <Button
+        variant="contained"
+        endIcon={<ArrowForwardIcon />}
+        onClick={() => navigate("/companylogin")}
+        sx={{
+          px: 4,
+          py: 1.5,
+          borderRadius: 2.5,
+          textTransform: "none",
+          fontWeight: 700,
+          fontSize: "0.95rem",
+          bgcolor: "#0f172a",
+          flexShrink: 0,
+          "&:hover": { bgcolor: "#1e293b" },
+        }}
+      >
+        Post a job now
+      </Button>
     </Paper>
   );
 }
-

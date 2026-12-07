@@ -113,7 +113,10 @@ export default function Header() {
     );
   };
 
-  const handleOpenDrawer = () => {
+  const isLoggedIn = Boolean(location?.userid);
+
+  const handleOpenDrawer = (event) => {
+    event.stopPropagation();
     setOpenDrawer(true);
   };
   const handleClick = (event, item) => {
@@ -194,22 +197,24 @@ export default function Header() {
             </div>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginLeft: 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
             {!matches && (
               <Button
                 variant="outlined"
-                sx={{ 
-                  textTransform: "none", 
-                  fontSize: 14, 
-                  fontWeight: 700, 
-                  color: "#667eea",
-                  padding: '8px 16px',
+                sx={{
+                  textTransform: 'none',
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  color: '#0f172a',
+                  px: 2,
+                  py: 0.9,
                   borderRadius: 2,
-                  border: '2px solid #667eea',
+                  border: '1.5px solid #cbd5e1',
+                  whiteSpace: 'nowrap',
                   '&:hover': {
-                    background: 'rgba(102, 126, 234, 0.1)',
-                    border: '2px solid #667eea'
-                  }
+                    bgcolor: '#f8fafc',
+                    borderColor: '#0f172a',
+                  },
                 }}
                 onClick={() => navigate('/companylogin')}
               >
@@ -218,42 +223,66 @@ export default function Header() {
             )}
 
             {matches ? (
-              <AccountBoxIcon style={{ fontSize: 38, color: "#667eea", cursor: 'pointer' }} onClick={handleClickUser} />
-            ) : location == null ? (
+              !isLoggedIn ? (
+                <Button
+                  variant="contained"
+                  size="small"
+                  sx={{
+                    textTransform: 'none',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    bgcolor: '#0f172a',
+                    color: '#ffffff',
+                    borderRadius: 2,
+                    px: 1.75,
+                    py: 0.75,
+                    boxShadow: 'none',
+                    '&:hover': { bgcolor: '#1e293b' },
+                  }}
+                  onClick={handleCandidateLogin}
+                >
+                  Login
+                </Button>
+              ) : (
+                <AccountBoxIcon style={{ fontSize: 34, color: '#0f172a', cursor: 'pointer' }} onClick={handleClickUser} />
+              )
+            ) : !isLoggedIn ? (
               <Button
                 variant="contained"
                 sx={{
-                  textTransform: "none",
-                  fontSize: 14,
+                  textTransform: 'none',
+                  fontSize: 13.5,
                   fontWeight: 700,
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  bgcolor: '#0f172a',
                   color: '#ffffff',
-                  borderRadius: 8,
-                  padding: '10px 24px',
-                  boxShadow: '0 4px 15px rgba(102, 126, 234, 0.4)',
+                  borderRadius: 2,
+                  px: 2.5,
+                  py: 1,
+                  whiteSpace: 'nowrap',
+                  boxShadow: 'none',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%)',
-                    boxShadow: '0 6px 20px rgba(102, 126, 234, 0.6)'
-                  }
+                    bgcolor: '#1e293b',
+                    boxShadow: 'none',
+                  },
                 }}
                 onClick={handleCandidateLogin}
               >
                 Candidate Login
               </Button>
             ) : (
-              <IconButton 
+              <IconButton
                 onClick={handleClickUser}
-                sx={{ 
-                  padding: 4,
+                sx={{
+                  p: 0.5,
                   '&:hover': {
-                    background: 'rgba(102, 126, 234, 0.1)'
-                  }
+                    bgcolor: '#f1f5f9',
+                  },
                 }}
               >
                 {location.picture ? (
-                  <Avatar src={location.picture} style={{ width: 40, height: 40, border: '2px solid #667eea' }} />
+                  <Avatar src={location.picture} style={{ width: 38, height: 38, border: '2px solid #0f172a' }} />
                 ) : (
-                  <Avatar style={{ width: 40, height: 40, backgroundColor: '#667eea', fontWeight: 800, fontSize: 16 }}>
+                  <Avatar style={{ width: 38, height: 38, backgroundColor: '#0f172a', fontWeight: 700, fontSize: 15 }}>
                     {(location.username || location.emailaddress || 'U')[0].toUpperCase()}
                   </Avatar>
                 )}
@@ -263,7 +292,14 @@ export default function Header() {
         </Toolbar>
       </AppBar>
 
-      <DrawerComponent options={options} open={openDrawer} setOpenDrawer={setOpenDrawer} />
+      <DrawerComponent
+        options={options}
+        open={openDrawer}
+        setOpenDrawer={setOpenDrawer}
+        isLoggedIn={isLoggedIn}
+        onCandidateLogin={handleCandidateLogin}
+        onLogout={userLogout}
+      />
       <PopupComponent open={popOpen} setClose={setPopOpen} />
       {showUserDetails()}
     </Box>

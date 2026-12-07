@@ -7,8 +7,10 @@ import PasswordOtp from "./PasswordOtp";
 import { GoogleLogin } from "@react-oauth/google";
 import Swal from "sweetalert2";
 
+const hasGoogleClient = Boolean(process.env.REACT_APP_GOOGLE_CLIENT_ID);
+
 export default function ReadyNextPage() {
-  const [emailMobile, setEmailMobile] = useState('');
+  const [emailMobile, setEmailMobile] = useState("");
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
@@ -16,29 +18,28 @@ export default function ReadyNextPage() {
 
   const handleNext = async () => {
     if (!emailMobile.trim()) {
-      Swal.fire('Input Required', 'Please enter your email address or mobile number.', 'warning');
+      Swal.fire("Input Required", "Please enter your email address or mobile number.", "warning");
       return;
     }
 
     setLoading(true);
-    const result = await postData('userinterface/check_account', { emailMobile });
+    const result = await postData("userinterface/check_account", { emailMobile: emailMobile.trim() });
     setLoading(false);
 
+    const isEmail = emailMobile.includes("@");
+    const status = isEmail ? "Email" : "Mobile";
+
     if (result.status) {
-      const isEmail = emailMobile.includes("@");
-      const status = isEmail ? "Email" : "Mobile";
       dispatch({
         type: "ADD_USER",
-        payload: { status, emailMobile, ot: '', loginstatus: "already exist" }
+        payload: { status, emailMobile: emailMobile.trim(), ot: "", loginstatus: "already exist" },
       });
       setOpen(true);
     } else {
       const ot = generateOtp();
-      const isEmail = emailMobile.includes("@");
-      const status = isEmail ? "Email" : "Mobile";
       dispatch({
         type: "ADD_USER",
-        payload: { status, emailMobile, ot, loginstatus: "first time" }
+        payload: { status, emailMobile: emailMobile.trim(), ot, loginstatus: "first time" },
       });
       navigate("/jobseeker");
     }
@@ -46,107 +47,141 @@ export default function ReadyNextPage() {
 
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
-      const res = await postData('userinterface/google_login', {
-        credential: credentialResponse.credential
+      const res = await postData("userinterface/google_login", {
+        credential: credentialResponse.credential,
       });
       if (res.status && res.data) {
-        dispatch({ type: 'ADD_USER', payload: res.data, token: res.token });
+        dispatch({ type: "ADD_USER", payload: res.data, token: res.token });
         Swal.fire({
-          icon: 'success',
-          title: 'Google Login Successful!',
+          icon: "success",
+          title: "Google Login Successful",
           text: `Welcome, ${res.data.username || res.data.emailaddress}`,
           timer: 1500,
-          showConfirmButton: false
+          showConfirmButton: false,
         });
-        navigate('/');
+        navigate("/");
       } else {
-        Swal.fire('Login Failed', res.message || 'Google authentication failed.', 'error');
+        Swal.fire("Login Failed", res.message || "Google authentication failed.", "error");
       }
     } catch (err) {
       console.error(err);
-      Swal.fire('Error', 'Google Login Service encountered an error.', 'error');
+      Swal.fire("Error", "Google Login Service encountered an error.", "error");
     }
   };
 
   return (
-    <div style={{ backgroundColor: "#f8f9fa", minHeight: "100vh", paddingBottom: 50 }}>
-      <div style={{ display: "flex", justifyContent: "center", paddingTop: 40, paddingBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => navigate('/')}>
-          <img src='/spider.png' style={{ width: 40, marginRight: 10 }} alt="JobsSpider Logo" />
-          <Typography variant="h5" style={{ fontWeight: 800, color: '#0d6efd', fontFamily: 'Ubuntu' }}>
-            JobsSpider
-          </Typography>
-        </div>
-      </div>
+    <Box sx={{ bgcolor: "#f8fafc", minHeight: "100vh", px: 2, py: 5 }}>
+      <Box sx={{ display: "flex", justifyContent: "center", mb: 3 }}>
+        <Typography
+          onClick={() => navigate("/")}
+          sx={{ fontWeight: 800, fontSize: "1.6rem", color: "#0f172a", cursor: "pointer", letterSpacing: "-0.02em" }}
+        >
+          JobsSpider
+        </Typography>
+      </Box>
 
-      <div style={{ display: "flex", justifyContent: "center" }}>
-        <Paper elevation={3} style={{ width: 460, padding: 32, borderRadius: 12, backgroundColor: 'white' }}>
-          <Typography variant="h5" style={{ fontWeight: 800, fontFamily: "Ubuntu", marginBottom: 8 }}>
+      <Box sx={{ display: "flex", justifyContent: "center" }}>
+        <Paper
+          elevation={0}
+          sx={{
+            width: "100%",
+            maxWidth: 440,
+            p: { xs: 3, sm: 4 },
+            borderRadius: 3.5,
+            bgcolor: "#ffffff",
+            border: "1px solid #e2e8f0",
+            boxShadow: "0 16px 36px rgba(15, 23, 42, 0.06)",
+          }}
+        >
+          <Typography sx={{ fontWeight: 800, fontSize: "1.45rem", color: "#0f172a" }}>
             Ready to take the next step?
           </Typography>
-          <Typography variant="body2" style={{ fontWeight: 600, color: "#495057", marginBottom: 12 }}>
+          <Typography sx={{ mt: 0.75, fontSize: "0.92rem", fontWeight: 600, color: "#334155" }}>
             Create an account or sign in.
           </Typography>
-          <Typography variant="caption" style={{ color: "#6c757d", display: "block", marginBottom: 24 }}>
-            By creating an account or signing in, you agree to JobsSpider's Terms and Privacy policy.
+          <Typography sx={{ mt: 0.75, mb: 3, fontSize: "0.78rem", color: "#64748b", lineHeight: 1.5 }}>
+            By creating an account or signing in, you agree to JobsSpider&apos;s Terms and Privacy policy.
           </Typography>
 
-          {/* Google Login Component */}
-          <Box style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => Swal.fire('Error', 'Google Sign-In was unsuccessful', 'error')}
-              useOneTap
-              theme="outline"
-              size="large"
-              width="100%"
-            />
-          </Box>
-
-          <Divider style={{ margin: "20px 0", color: "#6c757d", fontSize: "0.85rem" }}>
-            <b>OR</b>
-          </Divider>
-
-          <Typography variant="subtitle2" style={{ fontWeight: 700, marginBottom: 4 }}>
-            Email address or phone number*
-          </Typography>
-          <Typography variant="caption" style={{ color: "#6c757d", display: "block", marginBottom: 12 }}>
-            If using a phone number, make sure it can receive SMS messages.
-          </Typography>
-
-          <div style={{ marginBottom: 20 }}>
-            <TextField
-              placeholder="youremail@email.com or 10-digit mobile"
+          {hasGoogleClient ? (
+            <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={() => Swal.fire("Error", "Google Sign-In was unsuccessful", "error")}
+                theme="outline"
+                size="large"
+                width="100%"
+              />
+            </Box>
+          ) : (
+            <Button
               fullWidth
               variant="outlined"
-              value={emailMobile}
-              onChange={(e) => setEmailMobile(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleNext();
+              onClick={() =>
+                Swal.fire(
+                  "Google Sign-In Setup",
+                  "Set REACT_APP_GOOGLE_CLIENT_ID in frontend/.env and GOOGLE_CLIENT_ID in backend/.env to enable Google OAuth.",
+                  "info"
+                )
+              }
+              sx={{
+                mb: 2,
+                py: 1.25,
+                borderRadius: 2.5,
+                textTransform: "none",
+                fontWeight: 600,
+                borderColor: "#cbd5e1",
+                color: "#0f172a",
+                "&:hover": { borderColor: "#0f172a", bgcolor: "#f8fafc" },
               }}
-            />
-          </div>
+            >
+              Continue with Google
+            </Button>
+          )}
+
+          <Divider sx={{ my: 2.5, color: "#64748b", fontSize: "0.8rem" }}>OR</Divider>
+
+          <Typography sx={{ fontWeight: 700, fontSize: "0.85rem", color: "#0f172a", mb: 0.5 }}>
+            Email address or mobile number *
+          </Typography>
+          <Typography sx={{ fontSize: "0.76rem", color: "#64748b", mb: 1.5 }}>
+            Enter your email or 10-digit Indian mobile number.
+          </Typography>
+
+          <TextField
+            placeholder="you@example.com or 9876543210"
+            fullWidth
+            size="small"
+            value={emailMobile}
+            onChange={(e) => setEmailMobile(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleNext();
+            }}
+            sx={{ mb: 2.5 }}
+          />
 
           <Button
+            fullWidth
             variant="contained"
             disabled={loading}
-            style={{
-              width: "100%",
-              backgroundColor: "#0d6efd",
-              color: "#ffffff",
-              textTransform: "none",
-              padding: "10px 0",
-              fontSize: "1rem",
-              borderRadius: 8
-            }}
             onClick={handleNext}
+            sx={{
+              py: 1.35,
+              borderRadius: 2.5,
+              textTransform: "none",
+              fontWeight: 700,
+              fontSize: "0.95rem",
+              bgcolor: "#0f172a",
+              boxShadow: "none",
+              "&:hover": { bgcolor: "#1e293b", boxShadow: "none" },
+            }}
           >
-            <b>{loading ? 'Checking...' : 'Continue â†’'}</b>
+            {loading ? "Checking..." : "Continue"}
           </Button>
         </Paper>
-      </div>
+      </Box>
 
-      <PasswordOtp open={open} setOpen={setOpen} emailMobile={emailMobile} />
-    </div>
+      <PasswordOtp open={open} setOpen={setOpen} />
+    </Box>
   );
 }

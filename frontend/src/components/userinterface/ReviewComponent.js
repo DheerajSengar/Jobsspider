@@ -1,115 +1,104 @@
-import { Paper } from "@mui/material";
-import { serverURL } from "../../services/api/FetchNodeServices";
-import Rating from '@mui/material/Rating';
-import Stack from '@mui/material/Stack';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { Avatar, Box, Chip, Paper, Rating, Typography } from "@mui/material";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 
 export default function ReviewComponent({ item }) {
+  const initials = (item.username || "U")
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <div style={{ height: "400px", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <Box sx={{ py: 2, px: 1.5, display: "flex", justifyContent: "center" }}>
       <Paper
-        key={item.userreviewid}
-        elevation={4}
-        style={{
-          width: "420px",
-          height: "280px",
-          backgroundColor: "#fff",
-          borderRadius: "20px",
-          margin: "15px 0",
-          padding: "24px",
-          boxShadow: '0 10px 30px rgba(102, 126, 234, 0.15)',
-          border: '1px solid rgba(102, 126, 234, 0.1)',
-          position: 'relative',
-          overflow: 'hidden'
+        elevation={0}
+        sx={{
+          width: { xs: 300, sm: 380 },
+          minHeight: 240,
+          bgcolor: "#ffffff",
+          borderRadius: 3,
+          p: 3,
+          border: "1px solid #e2e8f0",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          transition: "transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease",
+          "&:hover": {
+            transform: "scale(1.03)",
+            borderColor: "#0f172a",
+            boxShadow: "0 14px 30px rgba(15, 23, 42, 0.08)",
+          },
         }}
       >
-        <div style={{position: 'absolute', top: -20, right: -20, width: 100, height: 100, borderRadius: '50%', background: 'rgba(102, 126, 234, 0.08)', filter: 'blur(30px)'}}></div>
-        <div style={{position: 'relative', zIndex: 1}}>
-          <img 
-            src={`${serverURL}/images/${item.userpicture}`} 
-            alt={item.username}
-            style={{ 
-              width: 85, 
-              height: 95, 
-              position: "absolute", 
-              zIndex: 2, 
-              top: 20, 
-              borderRadius: "20px",
-              border: '3px solid #fff',
-              boxShadow: '0 4px 15px rgba(0, 0, 0, 0.1)'
-            }} 
+        <Box>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.75 }}>
+            <Avatar
+              sx={{
+                width: 46,
+                height: 46,
+                bgcolor: "#0f172a",
+                color: "#ffffff",
+                fontWeight: 700,
+                fontSize: "0.95rem",
+              }}
+            >
+              {initials}
+            </Avatar>
+
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                <Typography sx={{ fontWeight: 700, fontSize: "0.98rem", color: "#0f172a" }}>
+                  {item.username}
+                </Typography>
+                <Chip
+                  icon={<CheckCircleOutlineIcon sx={{ fontSize: "13px !important", color: "#0f172a !important" }} />}
+                  label="PLACED"
+                  size="small"
+                  sx={{
+                    height: 20,
+                    bgcolor: "#f1f5f9",
+                    color: "#0f172a",
+                    fontWeight: 700,
+                    fontSize: "0.64rem",
+                    letterSpacing: 0.4,
+                  }}
+                />
+              </Box>
+              {item.role && (
+                <Typography sx={{ fontSize: "0.75rem", color: "#64748b", mt: 0.25 }}>
+                  {item.role}
+                </Typography>
+              )}
+            </Box>
+          </Box>
+
+          <Typography
+            sx={{
+              mt: 2.5,
+              fontSize: "0.9rem",
+              lineHeight: 1.65,
+              color: "#334155",
+            }}
+          >
+            &ldquo;{item.userreview}&rdquo;
+          </Typography>
+        </Box>
+
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 2.5, pt: 2, borderTop: "1px solid #f1f5f9" }}>
+          <Rating
+            name="half-rating-read"
+            value={item.userrating}
+            precision={0.5}
+            readOnly
+            size="small"
+            sx={{ "& .MuiRating-iconFilled": { color: "#0f172a" } }}
           />
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <strong style={{ marginLeft: "100px", fontSize: 18, color: '#1a202c', fontWeight: 800 }}>{item.username}</strong>
-            
-            {/* PLACED icon */}
-            <div style={{ 
-              border: '1px solid rgba(102, 126, 234, 0.3)', 
-              marginLeft: '12px', 
-              borderRadius: '20px', 
-              width: '75px', 
-              height: '24px', 
-              display: 'flex',
-              backgroundColor: 'rgba(102, 126, 234, 0.1)'
-            }}>
-              <div style={{ 
-                backgroundColor: "#667eea", 
-                borderRadius: '50%', 
-                margin: '2px 0px 0px 2px', 
-                width: '18px', 
-                height: '18px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <CheckCircleOutlineIcon style={{ width: '12px', color: '#fff' }} />
-              </div>
-              <div style={{ 
-                color: '#667eea', 
-                fontWeight: 800, 
-                fontSize: 11, 
-                marginLeft: '6px', 
-                marginTop: '4px',
-                letterSpacing: 0.5
-              }}>
-                PLACED
-              </div>
-            </div>
-          </div>
-          
-          <div style={{ display: "flex", alignItems: 'center', marginLeft: "100px", marginTop: 8 }}>
-            <span style={{fontSize: 16, fontWeight: 700, color: '#667eea', marginRight: 8}}>
-              {item.userrating}
-            </span>
-            <Stack spacing={1}>
-              <Rating 
-                name="half-rating-read" 
-                defaultValue={item.userrating} 
-                precision={0.5} 
-                readOnly 
-                sx={{
-                  '& .MuiRating-iconFilled': {
-                    color: '#ffd700',
-                  },
-                  '& .MuiRating-iconEmpty': {
-                    color: 'rgba(102, 126, 234, 0.2)',
-                  }
-                }}
-              />
-            </Stack>
-          </div>
-          <p style={{ 
-            fontSize: 15, 
-            fontWeight: 400, 
-            fontFamily: "Ubuntu", 
-            color: '#4a5568',
-            lineHeight: 1.6,
-            marginTop: 16,
-            marginLeft: "100px"
-          }}>{item.userreview}</p>
-        </div>
+          <Typography sx={{ fontSize: "0.76rem", fontWeight: 700, color: "#0f172a" }}>
+            {item.userrating}
+          </Typography>
+        </Box>
       </Paper>
-    </div>
+    </Box>
   );
 }
-

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
 import List from '@mui/material/List';
@@ -7,21 +6,40 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import InboxIcon from '@mui/icons-material/MoveToInbox';
-import MailIcon from '@mui/icons-material/Mail';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
+import BusinessIcon from '@mui/icons-material/Business';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import LogoutIcon from '@mui/icons-material/Logout';
+import { useNavigate } from 'react-router-dom';
 
-export default function DrawerComponent({options,open,setOpenDrawer}) {
-    var menuoptions=Object.keys(options)
-    
+export default function DrawerComponent({
+  options,
+  open,
+  setOpenDrawer,
+  isLoggedIn,
+  onCandidateLogin,
+  onLogout,
+}) {
+  const navigate = useNavigate();
+  const menuoptions = Object.keys(options);
+
+  const handleMenuClick = (label) => {
+    setOpenDrawer(false);
+    if (label === 'Jobs') {
+      navigate('/searchjobs');
+    } else {
+      navigate(`/searchjobs?keyword=${encodeURIComponent(label)}`);
+    }
+  };
 
   const DrawerList = (
-    <Box sx={{ width: 250 }} role="presentation" >
+    <Box sx={{ width: 260 }} role="presentation">
       <List>
-        {menuoptions.map((text, index) => (
+        {menuoptions.map((text) => (
           <ListItem key={text} disablePadding>
-            <ListItemButton>
+            <ListItemButton onClick={() => handleMenuClick(text)}>
               <ListItemIcon>
-                {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
+                <WorkOutlineIcon sx={{ color: '#0f172a' }} />
               </ListItemIcon>
               <ListItemText primary={text} />
             </ListItemButton>
@@ -30,27 +48,56 @@ export default function DrawerComponent({options,open,setOpenDrawer}) {
       </List>
       <Divider />
       <List>
-        {['Employer Login','Logout'].map((text, index) => (
-          <ListItem key={text} disablePadding>
-            <ListItemButton>
+        <ListItem disablePadding>
+          <ListItemButton
+            onClick={() => {
+              setOpenDrawer(false);
+              navigate('/companylogin');
+            }}
+          >
+            <ListItemIcon>
+              <BusinessIcon sx={{ color: '#0f172a' }} />
+            </ListItemIcon>
+            <ListItemText primary="Employer / Admin Login" />
+          </ListItemButton>
+        </ListItem>
+
+        {!isLoggedIn ? (
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                setOpenDrawer(false);
+                if (onCandidateLogin) onCandidateLogin();
+              }}
+            >
               <ListItemIcon>
-                {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
+                <PersonOutlineIcon sx={{ color: '#0f172a' }} />
               </ListItemIcon>
-              <ListItemText primary={text} />
+              <ListItemText primary="Candidate Login" />
             </ListItemButton>
           </ListItem>
-        ))}
+        ) : (
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                setOpenDrawer(false);
+                if (onLogout) onLogout();
+              }}
+            >
+              <ListItemIcon>
+                <LogoutIcon sx={{ color: '#0f172a' }} />
+              </ListItemIcon>
+              <ListItemText primary="Logout" />
+            </ListItemButton>
+          </ListItem>
+        )}
       </List>
     </Box>
   );
 
   return (
-    <div>
-     
-      <Drawer open={open} onClose={()=>setOpenDrawer(false)}>
-        {DrawerList}
-      </Drawer>
-    </div>
+    <Drawer open={open} onClose={() => setOpenDrawer(false)}>
+      {DrawerList}
+    </Drawer>
   );
 }
-

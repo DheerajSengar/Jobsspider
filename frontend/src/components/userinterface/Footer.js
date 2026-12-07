@@ -1,192 +1,99 @@
-import spider from "../../assets/spider.png";
+import { Box, Divider, IconButton, Stack, Typography } from "@mui/material";
 import FacebookSharpIcon from "@mui/icons-material/FacebookSharp";
 import TwitterIcon from "@mui/icons-material/Twitter";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import YouTubeIcon from "@mui/icons-material/YouTube";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
-import Divider from "@mui/material/Divider";
-import { serverURL } from "../../services/api/FetchNodeServices";
-import { useTheme } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
+import { useNavigate } from "react-router-dom";
 
 export default function Footer() {
-  const theme = useTheme();
-  const matches = useMediaQuery(theme.breakpoints.down("sm"));
+  const navigate = useNavigate();
+
   return (
-    <div
-      style={{
-        background: "#190A28",
-        width: "100%",
-        height:matches?250:300,
-        display: "flex",
-        justifyContent: "space-between",
-      }}
-    >
-      <div
-        style={{
-          width: matches?"100%":"50%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <div style={{ width:matches?"95%": "70%",height:matches?"90%":"60%",display:'flex',flexDirection:'column'}}>
-          <div
-            style={{
-              height: matches?"45%":"55%",
-              width: matches?"64%":"67%",
-              display: "flex",
-              justifyContent: "space-between",
-              alignSelf:matches?"center":"start",
-            }}
-          >
-            <div>
-              <img src={spider} style={{ width:matches?75: 90 }} alt="JobsSpider Logo" />
-            </div>
-            {matches?
-            <div><Divider variant="middle" color="gray" style={{ width:"3%",height:'80%',alignSelf:'center'}}/></div> :<></>}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-evenly",
-                
-               
-              }}
-            >
-              <div
-                style={{
-                  fontWeight: 700,
-                  fontSize: matches?18:20,
-                  color: "#ffff",
-                }}
-              >
-                Follow us on social media
-              </div>
-
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "start",
-                  justifyContent: "space-between",
-                  height: "40%",
-                  width: "100%",
-                }}
-              >
-                <FacebookSharpIcon
-                  fontSize="large"
-                  style={{ color: "#ffff" }}
-                />
-                <TwitterIcon fontSize="large" style={{ color: "#ffff" }} />
-                <InstagramIcon fontSize="large" style={{ color: "#ffff" }} />
-                <YouTubeIcon fontSize="large" style={{ color: "#ffff" }} />
-                <LinkedInIcon fontSize="large" style={{ color: "#ffff" }} />
-              </div>
-            </div>
-          </div>
-
-          <Divider
-            color="gray"
-            variant="middle" flexItem 
-            style={{ marginLeft:matches?0:28, margin:matches?5:5,marginTop:matches?15:10, height: 1.5 }}
-          />
-
-          <div
-            style={{
-              height: matches?'50%':"32%",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <div
-              style={{
-                width: "100%",
-                height: matches?"100%":"70%",
-                display: "flex",
-                flexDirection:matches?'column':'row',
-                color: "#ffff",
-                fontSize: 13,
-                justifyContent: "space-evenly",
-                alignItems:matches?'center':<></>,
-              }}
-            >
-              <div>Â© 2025 JobsSpider | All rights reserved</div>
-              <div>Privacy Policy</div>
-              <div>Terms & Conditions</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {matches?<></>:
-      <div
-        style={{
-          width: "50%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <div
-          style={{
-            width: "60%",
-            height: "60%",
-            background: "white",
-            borderRadius: 20,
+    <Box component="footer" sx={{ bgcolor: "#0f172a", color: "#ffffff", mt: 4 }}>
+      <Box sx={{ maxWidth: 1120, mx: "auto", px: { xs: 2, md: 4 }, py: 5 }}>
+        <Box
+          sx={{
             display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", sm: "center" },
+            gap: 3,
           }}
         >
-          <div
-            style={{
-              width: "70%",
-              height: "100%",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                width: "90%",
-                height: "auto",
+          <Box>
+            <Typography
+              onClick={() => navigate("/")}
+              sx={{
+                fontWeight: 800,
+                fontSize: "1.45rem",
+                color: "#ffffff",
+                cursor: "pointer",
+                letterSpacing: "-0.02em",
               }}
             >
-              <div style={{ fontSize: 21, fontWeight: "bold" }}>
-                Apply on the go
-              </div>
-              <div style={{}}>Get real time job updates on our App</div>
-              <div>
-                <img
-                  src={`${serverURL}/images/en_badge_web_generic.png`}
-                  width={"60%"}
-                  alt="Google Play Badge"
-                />
-              </div>
-            </div>
-          </div>
-          <div
-            style={{
-              width: "30%",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <img
-              src={`${serverURL}/images/fullstack.png`}
-              style={{ width: "80%", height: "60%" }}
-              alt="App QR Code"
-            />
-          </div>
-        </div>
-      </div>
-}
-    </div>
+              JobsSpider
+            </Typography>
+            <Typography sx={{ fontSize: "0.84rem", color: "#94a3b8", mt: 0.5 }}>
+              Trusted career marketplace across India.
+            </Typography>
+          </Box>
+
+          <Box>
+            <Typography sx={{ fontSize: "0.8rem", fontWeight: 600, color: "#cbd5e1", mb: 1 }}>
+              Follow us
+            </Typography>
+            <Stack direction="row" spacing={1}>
+              {[
+                { Icon: LinkedInIcon, label: "LinkedIn" },
+                { Icon: TwitterIcon, label: "Twitter" },
+                { Icon: InstagramIcon, label: "Instagram" },
+                { Icon: FacebookSharpIcon, label: "Facebook" },
+                { Icon: YouTubeIcon, label: "YouTube" },
+              ].map(({ Icon, label }) => (
+                <IconButton
+                  key={label}
+                  aria-label={label}
+                  size="small"
+                  sx={{
+                    color: "#cbd5e1",
+                    border: "1px solid rgba(255,255,255,0.14)",
+                    "&:hover": { color: "#ffffff", borderColor: "#ffffff" },
+                  }}
+                >
+                  <Icon fontSize="small" />
+                </IconButton>
+              ))}
+            </Stack>
+          </Box>
+        </Box>
+
+        <Divider sx={{ borderColor: "rgba(255,255,255,0.12)", my: 3.5 }} />
+
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", sm: "center" },
+            gap: 1.5,
+            fontSize: "0.8rem",
+            color: "#94a3b8",
+          }}
+        >
+          <Typography sx={{ fontSize: "0.8rem", color: "#94a3b8" }}>
+            © 2026 JobsSpider · All rights reserved
+          </Typography>
+          <Stack direction="row" spacing={3}>
+            <Typography sx={{ fontSize: "0.8rem", color: "#cbd5e1", cursor: "pointer" }}>
+              Privacy Policy
+            </Typography>
+            <Typography sx={{ fontSize: "0.8rem", color: "#cbd5e1", cursor: "pointer" }}>
+              Terms &amp; Conditions
+            </Typography>
+          </Stack>
+        </Box>
+      </Box>
+    </Box>
   );
 }
-

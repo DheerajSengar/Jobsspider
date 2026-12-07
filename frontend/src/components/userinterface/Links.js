@@ -1,90 +1,69 @@
-import React from "react";
-import Grid from "@mui/material/Grid2";
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { useTheme } from '@mui/material/styles';
-export default function HireCity() {
-   const theme = useTheme();
-    const matches = useMediaQuery(theme.breakpoints.up('sm'));
-  const showAll = false;
-  const Links = [
-    "Download Apna App",
-   "Free Job Alerts",
-    "Careers",
-    "Contact Us",
-    "Vulnerability Disclosure Policy",
-    "International Jobs",
+import { Box, Typography } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+
+export default function Links() {
+  const navigate = useNavigate();
+
+  const columns = [
+    {
+      title: "Platform",
+      items: [
+        { label: "Browse All Jobs", path: "/searchjobs" },
+        { label: "Employer / Admin Login", path: "/companylogin" },
+        { label: "Candidate Sign In", path: "/readynextpage" },
+      ],
+    },
+    {
+      title: "Legal",
+      items: [
+        { label: "Privacy Policy", path: "/" },
+        { label: "User Terms & Conditions", path: "/" },
+        { label: "Employer Terms of Service", path: "/" },
+      ],
+    },
+    {
+      title: "Resources",
+      items: [
+        { label: "Resume Help", path: "/searchjobs" },
+        { label: "Tech Careers in India", path: "/searchjobs?keyword=Developer" },
+        { label: "Remote & Hybrid Roles", path: "/searchjobs" },
+      ],
+    },
   ];
-  const Legal= [
-    "Privacy Policy",
-    "User Terms & Conditions",
-    "Employer Terms of Service",
-    "Employer FAQs",
-    ]
-  const Resources = [
-   " Blog",
-"Sitemap",
-
-
-  ];
-
-  
-  
-  const visibleJob1 = showAll ? Links : Links.slice(0, 5);
-  const visibleJob2 = showAll ?  Legal: Legal.slice(0, 5);
-  const visibleJob3 = showAll ?  Resources: Resources.slice(0, 5);
-  
-  
 
   return (
-    <div style={{padding:10,width:'90%',display:'flex',justifyContent:'center',alignItems:'center'}}>
-       
-    <div  style={{width:'80%'}}>
-          <Grid container spacing={2} >
-        
-    
-        
-        
-          <Grid size={matches?4:4}>
-          <div  style={{fontSize:16,fontWeight:"bolder"}}>
-        Links
-         </div>
-            {visibleJob1.map((city, index) => (
-              <Grid size={12}  key={index} >
-              {city}
-              </Grid>
-            ))}
-            
-          </Grid>
-          
-      
-        <Grid size={matches?4:4}   > 
-        <div  style={{fontSize:16,fontWeight:"bolder"}}>
-         Legal
-         </div>
-            {visibleJob2.map((city, index) => (
-              <Grid size={12}  key={index}>
-                 {city}
-              </Grid>
-            ))}
-          </Grid>
-
-
-          <Grid size={matches?4:4}   > 
-          <div  style={{fontSize:16,fontWeight:"bolder"}}>
-         Resources
-         </div>
-            {visibleJob3.map((city, index) => (
-              <Grid size={12}  key={index} >
-                {city}
-              </Grid>
-            ))}
-          </Grid>
-
-          
-          
-      </Grid>
-    </div>
-    </div>
+    <Box sx={{ maxWidth: 1120, mx: "auto", px: { xs: 2, md: 4 }, py: 4 }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
+          gap: 3,
+        }}
+      >
+        {columns.map((col) => (
+          <Box key={col.title}>
+            <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#0f172a", mb: 1.5 }}>
+              {col.title}
+            </Typography>
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              {col.items.map((item) => (
+                <Typography
+                  key={item.label}
+                  onClick={() => navigate(item.path)}
+                  sx={{
+                    fontSize: "0.86rem",
+                    color: "#475569",
+                    cursor: "pointer",
+                    "&:hover": { color: "#0f172a", textDecoration: "underline" },
+                  }}
+                >
+                  {item.label}
+                </Typography>
+              ))}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
   );
-}  
-
+}

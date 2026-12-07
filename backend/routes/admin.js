@@ -1,49 +1,45 @@
 var express = require('express');
 var router = express.Router();
-var pool = require("./pool");
-var bcrypt = require("bcryptjs");
-var { generateToken } = require("../middleware/authMiddleware");
+var bcrypt = require('bcryptjs');
+var { Admin } = require('../db/mongo');
+var { generateToken } = require('../middleware/authMiddleware');
 
-router.post('/check_password', function(req, res, next) {
-  const { emailid, password } = req.body;
-  if (!emailid || !password) {
-    return res.status(400).json({ status: false, message: 'Email/Mobile and password are required' });
-  }
+router.post('/check_password', async function (req, res) {
+  try {
+    const { emailid, password } = req.body;
+    if (!emailid || !password) {
+      return res.status(400).json({ status: false, message: 'Email/Mobile and password are required' });
+    }
 
-  pool.query(
-    "SELECT * FROM jobspider_admin WHERE emailid=? OR mobileno=?",
-    [emailid, emailid],
-    async function(error, result) {
-      if (error) {
-        console.error(error);
-        return res.status(500).json({ status: false, message: 'Database Error. Please contact DBA.' });
-      }
+    const admin = await Admin.findOne({
+      $or: [{ emailid }, { mobileno: emailid }],
+    }).lean();
 
-      if (result.length === 0) {
-        return res.status(200).json({ status: false, data: [], message: 'Invalid Email ID / Mobile / Password' });
-      }
+    if (!admin) {
+      return res.status(200).json({ status: false, data: [], message: 'Invalid Email ID / Mobile / Password' });
+    }
 
-      const admin = result[0];
-      const isMatch = typeof admin.password === 'string' && admin.password.startsWith('$2')
+    const isMatch =
+      typeof admin.password === 'string' && admin.password.startsWith('$2')
         ? await bcrypt.compare(password, admin.password)
         : false;
 
-      if (isMatch) {
-        const token = generateToken({ adminid: admin.adminid, emailid: admin.emailid, role: 'admin' });
-        delete admin.password;
-        return res.status(200).json({
-          status: true,
-          data: admin,
-          token: token,
-          message: 'Success'
-        });
-      } else {
-        return res.status(200).json({ status: false, data: [], message: 'Invalid Email ID / Mobile / Password' });
-      }
+    if (!isMatch) {
+      return res.status(200).json({ status: false, data: [], message: 'Invalid Email ID / Mobile / Password' });
     }
-  );
+
+    const token = generateToken({ adminid: admin.adminid, emailid: admin.emailid, role: 'admin' });
+    delete admin.password;
+    return res.status(200).json({
+      status: true,
+      data: admin,
+      token,
+      message: 'Success',
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ status: false, message: 'Database Error' });
+  }
 });
 
 module.exports = router;
-
-

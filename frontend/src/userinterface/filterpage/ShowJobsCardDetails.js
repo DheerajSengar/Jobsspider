@@ -21,7 +21,7 @@ export default function ShowJobsCardDetails({ data = {} }) {
   const [popOpen, setPopOpen] = useState(false);
 
   const handleApply = async () => {
-    if (!user) {
+    if (!user || !user.userid) {
       setPopOpen(true);
       return;
     }
@@ -45,7 +45,7 @@ export default function ShowJobsCardDetails({ data = {} }) {
         icon: 'success',
         title: 'Application Submitted!',
         text: 'Your application has been successfully sent to the employer.',
-        confirmButtonColor: '#0d6efd'
+        confirmButtonColor: '#0f172a'
       });
     } else {
       Swal.fire('Notice', res.message || 'Failed to submit application.', 'info');
@@ -53,22 +53,23 @@ export default function ShowJobsCardDetails({ data = {} }) {
   };
 
   const handleSaveJob = async () => {
-    if (!user) {
+    if (!user || !user.userid) {
       setPopOpen(true);
       return;
     }
 
     const res = await postData('userinterface/save_job', { jobid: data.jobid });
     if (res.status) {
+      const isNowSaved = Boolean(res.saved);
       Swal.fire({
         icon: 'success',
-        title: 'Job Saved!',
-        text: 'Job has been added to your saved bookmarks.',
+        title: isNowSaved ? 'Job Saved!' : 'Removed from Saved',
+        text: isNowSaved ? 'Job has been added to your saved bookmarks.' : 'Job has been removed from your saved bookmarks.',
         timer: 1500,
         showConfirmButton: false
       });
     } else {
-      Swal.fire('Notice', res.message || 'Job already saved.', 'info');
+      Swal.fire('Notice', res.message || 'Unable to update saved job.', 'info');
     }
   };
 
@@ -84,20 +85,19 @@ export default function ShowJobsCardDetails({ data = {} }) {
     }
   };
 
-  const logoUrl = (data.companylogo || data.logo || '').startsWith('http')
-    ? (data.companylogo || data.logo)
-    : `${serverURL}/images/${data.logo || 'spider.png'}`;
+  const rawLogo = data.companylogo || data.logo || 'spider.png';
+  const logoUrl = rawLogo.startsWith('http') ? rawLogo : `${serverURL}/images/${rawLogo}`;
 
   return (
     <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
       <Paper
-        elevation={2}
+        elevation={0}
         style={{
           backgroundColor: '#ffffff',
           padding: 24,
           width: matches ? '100%' : '50vw',
           borderRadius: 12,
-          border: '1px solid #e0e0e0'
+          border: '1px solid #e2e8f0'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16 }}>

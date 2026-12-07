@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Divider } from "@mui/material";
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { useTheme } from '@mui/material/styles';
+import React, { useEffect, useState } from "react";
+import { Box, Divider } from "@mui/material";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
 import Header from "../components/userinterface/Header";
 import ScrollComponent from "../components/userinterface/ScrollComponent";
 import TrendingJobsComponent from "../components/userinterface/TrendingJobsComponent";
@@ -15,37 +15,37 @@ import Popularjobs from "../components/userinterface/PopularJobs";
 import JobsByDepartment from "../components/userinterface/JobsByDepartment";
 import Links from "../components/userinterface/Links";
 import UserReviewComponent from "../components/userinterface/UserReviewComponent";
+import ScrollReveal from "../components/userinterface/ScrollReveal";
 import { getData } from "../services/api/FetchNodeServices";
 import SearchJobs from "../components/userinterface/SearchJobs";
+
 export default function Home() {
   const theme = useTheme();
-  const matches = useMediaQuery(theme.breakpoints.up('sm'));
-  
+  const matches = useMediaQuery(theme.breakpoints.up("sm"));
+
   const [topCompanies, setTopCompanies] = useState([]);
   const [trendingJobs, setTrendingJobs] = useState([]);
-  
-  const color = ['#e67e22', '#ffeaa7', '#fd79a8', '#74b9ff', '#2ecc71'];
 
   const fetchAllTopCompanies = async () => {
     try {
-      const res = await getData('userinterface/user_top_company_display');
+      const res = await getData("userinterface/user_top_company_display");
       if (res && res.data) {
         setTopCompanies(res.data);
       }
     } catch (error) {
-      console.error('Error fetching top companies:', error);
+      console.error("Error fetching top companies:", error);
       setTopCompanies([]);
     }
   };
 
   const fetchTrendingJobs = async () => {
     try {
-      const res = await getData('userinterface/trending_jobs');
+      const res = await getData("userinterface/trending_jobs");
       if (res && res.data) {
         setTrendingJobs(res.data);
       }
     } catch (error) {
-      console.error('Error fetching trending jobs:', error);
+      console.error("Error fetching trending jobs:", error);
       setTrendingJobs([]);
     }
   };
@@ -56,57 +56,62 @@ export default function Home() {
   }, []);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ display: "flex", flexDirection: "column", bgcolor: "#ffffff" }}>
       <Header />
 
-      <div>
-        <SearchJobs />
-      </div>
+      <SearchJobs />
 
-      <div style={{ display: 'flex', justifyContent: 'center', width: "100%", alignItems: 'center' }}>
-        <TrendingJobsComponent items={trendingJobs} colors={color} />
-      </div>
+      <ScrollReveal>
+        <Box sx={{ width: "100%" }}>
+          <TrendingJobsComponent items={trendingJobs} />
+        </Box>
+      </ScrollReveal>
 
-      <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-        <div style={{ margin: 40, width: '90%' }}>
+      <ScrollReveal delay={80}>
+        <Box sx={{ width: "100%", maxWidth: 1120, mx: "auto", px: { xs: 2, md: 4 }, pb: 6 }}>
           <ScrollComponent data={topCompanies} />
-        </div>
-      </div>
+        </Box>
+      </ScrollReveal>
 
-      <div style={{ width: '100%' }}>
+      <ScrollReveal delay={100}>
         <UserReviewComponent />
-      </div>
+      </ScrollReveal>
 
-      <div style={{ width: '100%', marginTop: '10%', justifyContent: 'center', alignItems: 'center', display: 'flex', flexDirection: 'column' }}>
-        <TwoPeopleHireComponent />
-      </div>
+      <ScrollReveal delay={80}>
+        <Box sx={{ width: "100%", px: { xs: 2, md: 4 }, py: { xs: 5, md: 7 } }}>
+          <TwoPeopleHireComponent />
+        </Box>
+      </ScrollReveal>
 
-      <div style={{ width: '100%', marginTop: '10%', justifyContent: 'center', alignItems: 'center', display: 'flex', flexDirection: 'column' }}>
-        <DownloadJobsSpider />
-      </div>
+      <ScrollReveal delay={80}>
+        <Box sx={{ width: "100%", px: { xs: 2, md: 4 }, pb: { xs: 5, md: 7 } }}>
+          <DownloadJobsSpider />
+        </Box>
+      </ScrollReveal>
 
       {matches && (
-        <div>
-          <GetResumeHelp />
-        </div>
+        <ScrollReveal delay={80}>
+          <Box sx={{ width: "100%", px: { xs: 2, md: 4 }, pb: { xs: 6, md: 8 } }}>
+            <GetResumeHelp />
+          </Box>
+        </ScrollReveal>
       )}
 
-      <div style={{ width: '100%' }}>
-        <JobCity />
-        <Divider />
-        <HireCity />
-        <Divider />
-        <Popularjobs />
-        <Divider />
-        <JobsByDepartment />
-        <Divider />
-        <Links />
-      </div>
+      <ScrollReveal delay={80}>
+        <Box sx={{ width: "100%" }}>
+          <JobCity />
+          <Divider />
+          <HireCity />
+          <Divider />
+          <Popularjobs />
+          <Divider />
+          <JobsByDepartment />
+          <Divider />
+          <Links />
+        </Box>
+      </ScrollReveal>
 
-      <div style={{ width: '100%' }}>
-        <Footer />
-      </div>
-    </div>
+      <Footer />
+    </Box>
   );
 }
-

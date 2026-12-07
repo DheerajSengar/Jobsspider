@@ -37,13 +37,20 @@ export default function JobDetailPage() {
   const [popOpen, setPopOpen] = useState(false);
   const [relatedJobs, setRelatedJobs] = useState([]);
 
-  const checkAppliedStatus = async (jobId, mobile) => {
+  const checkAppliedStatus = async (jobId) => {
     if (!user || !user.userid) return;
     try {
-      const res = await getData('userinterface/user_applications');
-      if (res && res.status && Array.isArray(res.data)) {
-        const hasApplied = res.data.some(a => String(a.jobid) === String(jobId));
+      const [appsRes, savedRes] = await Promise.all([
+        getData('userinterface/user_applications'),
+        getData('userinterface/fetch_saved_jobs'),
+      ]);
+      if (appsRes && appsRes.status && Array.isArray(appsRes.data)) {
+        const hasApplied = appsRes.data.some(a => String(a.jobid) === String(jobId));
         setApplied(hasApplied);
+      }
+      if (savedRes && savedRes.status && Array.isArray(savedRes.data)) {
+        const isSaved = savedRes.data.some(s => String(s.jobid) === String(jobId));
+        setSaved(isSaved);
       }
     } catch (e) {
       console.error('Failed to check applied status', e);
@@ -58,8 +65,8 @@ export default function JobDetailPage() {
         const res = await getData(`userinterface/job_details/${jobid}`);
         if (res.status && res.data) {
           setJob(res.data);
-          if (user && user.mobileno) {
-            checkAppliedStatus(res.data.jobid, user.mobileno);
+          if (user && user.userid) {
+            checkAppliedStatus(res.data.jobid);
           }
         } else {
           setError(res.message || "Job details not found.");
@@ -110,7 +117,7 @@ export default function JobDetailPage() {
   };
 
   const handleApply = async () => {
-    if (!user) {
+    if (!user || !user.userid) {
       setPopOpen(true);
       return;
     }
@@ -130,16 +137,23 @@ export default function JobDetailPage() {
   };
 
   const handleSaveJob = async () => {
-    if (!user) {
+    if (!user || !user.userid) {
       setPopOpen(true);
       return;
     }
     const res = await postData('userinterface/save_job', { jobid: job.jobid });
     if (res.status) {
-      setSaved(true);
-      Swal.fire({ icon: 'success', title: 'Job Saved!', text: 'Job has been added to your bookmarks.', timer: 1500, showConfirmButton: false });
+      const isNowSaved = Boolean(res.saved);
+      setSaved(isNowSaved);
+      Swal.fire({
+        icon: 'success',
+        title: isNowSaved ? 'Job Saved!' : 'Removed from Saved',
+        text: isNowSaved ? 'Job has been added to your bookmarks.' : 'Job has been removed from your bookmarks.',
+        timer: 1500,
+        showConfirmButton: false
+      });
     } else {
-      Swal.fire('Notice', res.message || 'Job already saved.', 'info');
+      Swal.fire('Notice', res.message || 'Unable to update saved job.', 'info');
     }
   };
 

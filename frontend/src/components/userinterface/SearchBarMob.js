@@ -1,96 +1,84 @@
-import React, { useState } from 'react';
-import {
-  TextField,
-  Button,
-  Divider,
-  InputAdornment,
-} from "@mui/material";
+import React, { useState } from "react";
+import { TextField, Button, Divider, InputAdornment } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-import { useTheme } from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { useNavigate } from "react-router-dom";
 
-
 export default function SearchBarMob({ param_skill, refresh, setRefresh }) {
-  const theme = useTheme();
-  const matches = useMediaQuery(theme.breakpoints.down("sm"));
-  const navigate=useNavigate();
-  const [keyword, setKeyword] = useState('');
+  const navigate = useNavigate();
+  const [keyword, setKeyword] = useState("");
 
-  const handlefield=()=>{
-    const tskill = param_skill ? { ...param_skill } : {};
-    if (keyword && keyword.trim()) {
-      tskill.keyword = keyword.trim();
-    }
-    const queryString = new URLSearchParams(tskill).toString();
-    navigate(`/searchjobs?${queryString}`);
-    
+  const handleSearch = () => {
+    const params = {};
+    if (param_skill?.categoryid) params.categoryid = param_skill.categoryid;
+    if (param_skill?.subcategoryid) params.subcategoryid = param_skill.subcategoryid;
+    if (param_skill?.skillid) params.skillid = param_skill.skillid;
+    if (param_skill?.skills) params.skills = param_skill.skills;
+    if (keyword.trim()) params.keyword = keyword.trim();
+
+    const queryString = new URLSearchParams(params).toString();
+    navigate(queryString ? `/searchjobs?${queryString}` : "/searchjobs");
+
     if (setRefresh) {
       setRefresh(!refresh);
     }
-  }
+  };
+
   return (
-    <div style={{ padding: "15px", width: matches ? 'auto' : '100%' }}>
+    <div style={{ width: "100%" }}>
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "flex-start",
-          backgroundColor: "white",
-          padding: "10px 10px",
-          borderRadius: "8px",
-          gap: "10px",
+          backgroundColor: "#ffffff",
+          border: "1px solid #cbd5e1",
+          padding: "8px 10px",
+          borderRadius: "10px",
+          gap: "8px",
         }}
       >
-        {/* TextField for skill */}
         <TextField
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           fullWidth
-          placeholder='Search a  "Jobs" '
+          placeholder="Search jobs, skills, or city..."
           variant="standard"
           sx={{
             flex: 1,
-            '& .MuiInputBase-input': {
-              outline: 'none',
-              fontSize: '14px',
-            },
+            "& .MuiInputBase-input": { outline: "none", fontSize: "14px", color: "#0f172a" },
           }}
           InputProps={{
             disableUnderline: true,
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 15 }} />
+                <SearchIcon sx={{ fontSize: 17, color: "#64748b" }} />
               </InputAdornment>
             ),
           }}
-          onKeyPress={(e) => {
-            if (e.key === 'Enter') {
-              handlefield();
-            }
+          onKeyDown={(e) => {
+            if (e.key === "Enter") handleSearch();
           }}
         />
         <Divider orientation="vertical" flexItem />
-
-        {/* Search Button */}
         <Button
-          onClick={handlefield}
+          onClick={handleSearch}
+          variant="contained"
           sx={{
-            textTransform: "capitalize",
-            fontSize: 14,
-            padding: '5px 10px 5px 10px',
-            fontWeight: "bold",
-            backgroundColor: "#b42f6b",
-            color: "#fff",
-            height: "40px",
-            borderRadius: "5px",
-            "&:hover": { backgroundColor: "#e6496e" },
+            textTransform: "none",
+            fontSize: 13,
+            px: 2,
+            fontWeight: 700,
+            bgcolor: "#0f172a",
+            color: "#ffffff",
+            height: 38,
+            borderRadius: "8px",
+            whiteSpace: "nowrap",
+            boxShadow: "none",
+            "&:hover": { bgcolor: "#1e293b" },
           }}
         >
-          Search jobs
+          Search
         </Button>
       </div>
     </div>
   );
 }
-

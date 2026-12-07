@@ -64,13 +64,13 @@ export default function ScrollComponent({ data = [] }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              background: "#b03a84",
+              background: "#0f172a",
               color: "#ffffff",
-              boxShadow: "0 4px 12px rgba(176, 58, 132, 0.4)",
+              boxShadow: "0 6px 16px rgba(15, 23, 42, 0.22)",
               cursor: "pointer",
               transition: "transform 0.2s ease, background-color 0.2s ease",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-50%) scale(1.1)")}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-50%) scale(1.08)")}
             onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(-50%) scale(1)")}
           >
             <KeyboardArrowLeftIcon style={{ fontSize: 28 }} />
@@ -91,9 +91,9 @@ export default function ScrollComponent({ data = [] }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              background: "#b03a84",
+              background: "#0f172a",
               color: "#ffffff",
-              boxShadow: "0 4px 12px rgba(176, 58, 132, 0.4)",
+              boxShadow: "0 6px 16px rgba(15, 23, 42, 0.22)",
               cursor: "pointer",
               transition: "transform 0.2s ease, background-color 0.2s ease",
             }}

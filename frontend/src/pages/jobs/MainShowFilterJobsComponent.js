@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useLocation } from "react-router-dom";
@@ -9,13 +10,14 @@ import SearchBarComponent from "../../components/userinterface/SearchBarComponen
 import SearchBarMob from "../../components/userinterface/SearchBarMob";
 import Header from "../../components/userinterface/Header";
 import UserReviewComponent from "../../components/userinterface/UserReviewComponent";
+import Footer from "../../components/userinterface/Footer";
 import { postData } from "../../services/api/FetchNodeServices";
 
 export default function ShowFilterJobsComponent() {
   const theme = useTheme();
   const matches = useMediaQuery(theme.breakpoints.down("sm"));
   const location = useLocation();
-  
+
   const keys = new URLSearchParams(location.search);
   const skill = keys.get("skills");
   const skill_id = keys.get("skillid");
@@ -24,31 +26,28 @@ export default function ShowFilterJobsComponent() {
   const expr = keys.get("exp");
   const keyword = keys.get("keyword");
   const locationName = keys.get("location");
-  
-  console.log('Search params:', { skill, skill_id, categoryid, subcategoryid, expr, keyword, locationName });
-  
+
   const [jobs, setJobsList] = useState([]);
   const [refresh, setRefresh] = useState(false);
-  const [exp, setExp] = useState(expr);
+  const [exp, setExp] = useState(expr || "");
   const [time, setTime] = useState("-1");
 
   useEffect(() => {
-    setJobsList([]);
     const getJobs = async () => {
       try {
-        const res = await postData('userinterface/main_search_jobs', { 
-          skills: skill, 
-          skillid: skill_id, 
-          categoryid, 
-          subcategoryid, 
-          expr: exp, 
+        const res = await postData("userinterface/main_search_jobs", {
+          skills: skill,
+          skillid: skill_id,
+          categoryid,
+          subcategoryid,
+          expr: exp,
           time,
           keyword,
-          location: locationName
+          location: locationName,
         });
         setJobsList(res.data || []);
       } catch (error) {
-        console.error('Error fetching jobs:', error);
+        console.error("Error fetching jobs:", error);
         setJobsList([]);
       }
     };
@@ -56,87 +55,52 @@ export default function ShowFilterJobsComponent() {
   }, [refresh, exp, time, skill, skill_id, categoryid, subcategoryid, keyword, locationName]);
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        width: matches ? "100%" : "100%",
-        height: "auto",
-        flexDirection: "column",
-      }}
-    >
-      <div>
-        <Header />
-      </div>
+    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "#f8fafc" }}>
+      <Header />
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          background:
-            "linear-gradient(199deg, rgba(255, 255, 255, 1) -84%, rgba(238, 239, 235, 0.12) -100%, rgb(239, 243, 232) 99%)",
-        }}
-      >
-        <div style={{ marginLeft: matches ? 2 : 244, marginTop: 40 }}>
+      <Box sx={{ width: "100%", maxWidth: 1200, mx: "auto", px: { xs: 2, md: 4 }, pt: 4, pb: 6 }}>
+        <Box sx={{ mb: 4 }}>
           {matches ? (
-            <></>
+            <SearchBarMob
+              param_skill={{ skills: skill, skillid: skill_id, categoryid, subcategoryid }}
+              refresh={refresh}
+              setRefresh={setRefresh}
+            />
           ) : (
             <SearchBarComponent
-              param_skill={{ skills: skill, skillid: skill_id,categoryid,subcategoryid }}
+              param_skill={{ skills: skill, skillid: skill_id, categoryid, subcategoryid }}
               refresh={refresh}
               setRefresh={setRefresh}
               exp={exp}
               setExp={setExp}
-              
             />
           )}
-          {matches ? (
-            <SearchBarMob
-              param_skill={{ skills: skill, skillid: skill_id,categoryid,subcategoryid }}
-              style={{ zIndex: 1 }}
-              refresh={refresh}
-              setRefresh={setRefresh}
-            />
-          ) : (
-            <></>
-          )}
-        </div>
+        </Box>
 
-        <div
-          style={{
-            display: "flex",
-            marginLeft: matches ? 10 : 244,
-            fontSize: 20,
-            marginTop: 20,
-            marginBottom: "2%",
-            fontWeight: "bold",
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "260px minmax(0, 1fr) 260px" },
+            gap: 3,
+            alignItems: "start",
           }}
         >
-          Showing {jobs.length} jobs based on your filter
-        </div>
+          <Box sx={{ display: { xs: "none", md: "block" } }}>
+            <FirstFilterComponent exp={exp} setExp={setExp} time={time} setTime={setTime} />
+          </Box>
 
-        <div
-          style={{
-            display: "flex",
-            flexDirection: matches ? "column" : "row",
-            justifyContent: "center",
-          }}
-        >
-          {!matches && <FirstFilterComponent time={time} setTime={setTime} exp={exp} setExp={setExp} />}
+          <Box>
+            <FilterMiddleComponent jobData={jobs} />
+          </Box>
 
-          <FilterMiddleComponent jobData={jobs} />
+          <Box sx={{ display: { xs: "none", md: "block" } }}>
+            <FilterLastComponent />
+          </Box>
+        </Box>
+      </Box>
 
-          <FilterLastComponent />
-        </div>
-      </div>
-
-      <div style={{ marginTop: "5%" }}>
-        <UserReviewComponent />
-      </div>
-    </div>
+      <UserReviewComponent />
+      <Footer />
+    </Box>
   );
 }
-
-
-
