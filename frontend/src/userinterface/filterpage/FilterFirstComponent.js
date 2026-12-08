@@ -14,21 +14,22 @@ import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
 
 
-export default function FirstFilterComponent({exp,setExp,time,setTime}) {
-  
-    const [value, setValue] = useState(time);
-    const handleDateChange = (event) => {
-      setValue(event.target.value);
-      setTime(event.target.value)
-    };
+export default function FirstFilterComponent({ exp, setExp, time, setTime }) {
+  const sliderExp = exp === "" || exp === null || exp === undefined ? 31 : Number(exp);
+  const selectedTime = time === "-1" || !time ? "0" : String(time);
 
-   useEffect(function(){
-    setExp(exp)
-   },[exp, setExp]) 
-   const handleChange=(e)=>
-   { 
-    setExp(e.target.value)
-   } 
+  const handleDateChange = (event) => {
+    setTime(event.target.value);
+  };
+
+  const handleChange = (_e, newValue) => {
+    setExp(newValue === 31 ? "" : newValue);
+  };
+
+  const handleClearAll = () => {
+    setExp("");
+    setTime("0");
+  };
 
   return (
 
@@ -50,7 +51,7 @@ export default function FirstFilterComponent({exp,setExp,time,setTime}) {
           <div style={{ display: 'flex', alignItems: 'center', paddingRight:5 }}>
             <FilterAltIcon style={{ width: 20, height: 20, marginRight: 2 }} />
             <div style={{ fontSize: 18 }}>Filters</div>
-            <Button variant="text" style={{ marginLeft: 'auto', color: 'green', width: '5vw', height: '5vh', fontWeight: 600, fontSize: '12px', cursor: 'pointer', textTransform: 'none', }}> Clear all  </Button>
+            <Button onClick={handleClearAll} variant="text" style={{ marginLeft: 'auto', color: 'green', width: '5vw', height: '5vh', fontWeight: 600, fontSize: '12px', cursor: 'pointer', textTransform: 'none', }}> Clear all  </Button>
           </div>
         </div>
 
@@ -61,7 +62,7 @@ export default function FirstFilterComponent({exp,setExp,time,setTime}) {
               <div>
                 <Typography component="span">Experience</Typography>
                 <Typography style={{ fontSize: "15px", color: "grey" }}>
-                  Your work expirence
+                  Filter by posting date
                 </Typography>
               </div>
             </AccordionSummary>
@@ -69,9 +70,8 @@ export default function FirstFilterComponent({exp,setExp,time,setTime}) {
               <div style={{ position: 'relative', width: '100%' }}>
 
                 <Slider valueLabelDisplay="on" min={0} max={31}
-     
-                  onChange={(e)=>handleChange(e)}
-                  value={exp}
+                  onChange={handleChange}
+                  value={Number.isNaN(sliderExp) ? 31 : sliderExp}
                   valueLabelFormat={(value) => {
                     if (value === 0) return 'Freshers';
                     if (value === 31) return 'Any';
@@ -132,7 +132,7 @@ export default function FirstFilterComponent({exp,setExp,time,setTime}) {
               <div>
                 <Typography component="span">Date Posted</Typography>
                 <Typography style={{ fontSize: "15px", color: "grey" }}>
-                  Your work expirence
+                  Filter by posting date
                 </Typography>
               </div>
             </AccordionSummary>
@@ -147,7 +147,7 @@ export default function FirstFilterComponent({exp,setExp,time,setTime}) {
                         <FormControl >
       <FormLabel></FormLabel>
       <RadioGroup
-        value={value}
+        value={selectedTime}
         onChange={handleDateChange}
     
       >

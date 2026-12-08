@@ -146,7 +146,7 @@ router.post('/main_search_jobs', async function (req, res) {
 
     if (expr !== undefined && expr !== null && String(expr).trim() !== '') {
       const expVal = parseFloat(expr);
-      if (!Number.isNaN(expVal)) {
+      if (!Number.isNaN(expVal) && expVal < 31) {
         hydrated = hydrated.filter((j) => {
           const parts = String(j.experience || '0-0').split('-').map((n) => parseFloat(n) || 0);
           const minExp = parts[0] ?? 0;
@@ -385,6 +385,9 @@ router.get('/user_applications', verifyToken, async function (req, res) {
   try {
     const userid = req.user.userid;
     const apps = await JobApplication.find({ userid }).sort({ applied_at: -1 }).lean();
+    if (apps.length === 0) {
+      return res.status(200).json({ status: true, data: [] });
+    }
     const jobIds = apps.map((a) => a.jobid);
     const jobs = await CompanyJob.find({ jobid: { $in: jobIds } }).lean();
     const hydrated = await hydrateJobs(jobs);
@@ -436,10 +439,15 @@ router.get('/fetch_saved_jobs', verifyToken, async function (req, res) {
   try {
     const userid = req.user.userid;
     const saved = await SavedJob.find({ userid }).sort({ saved_at: -1 }).lean();
+    if (saved.length === 0) {
+      return res.status(200).json({ status: true, data: [] });
+    }
     const jobIds = saved.map((s) => s.jobid);
     const jobs = await CompanyJob.find({ jobid: { $in: jobIds } }).lean();
     const hydrated = await hydrateJobs(jobs);
-    res.status(200).json({ status: true, data: hydrated });
+    const jobMap = new Map(hydrated.map((j) => [j.jobid, j]));
+    const ordered = saved.map((s) => jobMap.get(s.jobid)).filter(Boolean);
+    res.status(200).json({ status: true, data: ordered });
   } catch (e) {
     console.error(e);
     res.status(500).json({ status: false, message: 'Server error fetching saved jobs.' });

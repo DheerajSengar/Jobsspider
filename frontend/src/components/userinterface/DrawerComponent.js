@@ -8,6 +8,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import BusinessIcon from '@mui/icons-material/Business';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useNavigate } from 'react-router-dom';
@@ -77,19 +78,34 @@ export default function DrawerComponent({
             </ListItemButton>
           </ListItem>
         ) : (
-          <ListItem disablePadding>
-            <ListItemButton
-              onClick={() => {
-                setOpenDrawer(false);
-                if (onLogout) onLogout();
-              }}
-            >
-              <ListItemIcon>
-                <LogoutIcon sx={{ color: '#0f172a' }} />
-              </ListItemIcon>
-              <ListItemText primary="Logout" />
-            </ListItemButton>
-          </ListItem>
+          <>
+            <ListItem disablePadding>
+              <ListItemButton
+                onClick={() => {
+                  setOpenDrawer(false);
+                  navigate('/myjobs');
+                }}
+              >
+                <ListItemIcon>
+                  <BookmarkBorderIcon sx={{ color: '#0f172a' }} />
+                </ListItemIcon>
+                <ListItemText primary="My Jobs" />
+              </ListItemButton>
+            </ListItem>
+            <ListItem disablePadding>
+              <ListItemButton
+                onClick={() => {
+                  setOpenDrawer(false);
+                  if (onLogout) onLogout();
+                }}
+              >
+                <ListItemIcon>
+                  <LogoutIcon sx={{ color: '#0f172a' }} />
+                </ListItemIcon>
+                <ListItemText primary="Logout" />
+              </ListItemButton>
+            </ListItem>
+          </>
         )}
       </List>
     </Box>

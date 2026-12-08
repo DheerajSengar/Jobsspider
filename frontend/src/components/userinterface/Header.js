@@ -9,6 +9,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import DrawerComponent from './DrawerComponent';
 import PopupComponent from '../../userinterface/userlogin/PopupComponent';
@@ -96,6 +97,9 @@ export default function Header() {
           </Typography>
         </Box>
         <Divider />
+        <MenuItem onClick={() => navigate('/myjobs')}>
+          <BookmarkBorderIcon style={{ marginRight: 8, fontSize: 20, color: '#667eea' }} /> My Jobs
+        </MenuItem>
         <MenuItem onClick={() => navigate('/searchjobs')}>
           <WorkOutlineIcon style={{ marginRight: 8, fontSize: 20, color: '#667eea' }} /> Browse Jobs
         </MenuItem>

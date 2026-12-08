@@ -18,7 +18,7 @@ Jobsspider/
         ├── App.js                  # Top-level routes (public, user login, admin)
         ├── pages/
         │   ├── HomePage.js         # Landing page (Hero, Trending, Companies, Reviews, Employers, App, Resume)
-        │   └── jobs/               # Job search, filter cards, and job details
+        │   └── jobs/               # Job search, filter cards, job details, and My Jobs dashboard
         ├── components/
         │   ├── admin/              # Admin title & shared helpers
         │   └── userinterface/      # Header, SearchJobs, TrendingJobs, ScrollComponent, Reviews, TwoPeopleHire, DownloadJobsSpider, GetResumeHelp, Footer
@@ -49,6 +49,7 @@ flowchart LR
 
 | Feature | Key Files |
 | :--- | :--- |
+| **Candidate My Jobs (Applied & Saved)** | `frontend/src/pages/jobs/MyJobsPage.js`, `backend/routes/userinterface.js` |
 | **Home Page & Layout** | `frontend/src/pages/HomePage.js`, `frontend/src/components/userinterface/Header.js`, `ScrollReveal.jsx`, `Footer.js` |
 | **Hero & Job Search** | `frontend/src/components/userinterface/SearchJobs.js`, `SearchBarComponent.js` |
 | **Trending & Company Cards** | `frontend/src/components/userinterface/TrendingJobsComponent.js`, `ScrollComponent.js`, `JobComponent.js` |
