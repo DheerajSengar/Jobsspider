@@ -17,6 +17,7 @@ var requiredSkillsRouter = require('./routes/requiredskills');
 var companyjobsRouter = require('./routes/companyjobs');
 var adminRouter = require('./routes/admin');
 var userInterfaceRouter = require('./routes/userinterface');
+var aiRouter = require('./routes/ai');
 
 var app = express();
 
@@ -69,6 +70,7 @@ app.use('/requiredskills', requiredSkillsRouter);
 app.use('/companyjobs', companyjobsRouter);
 app.use('/admin', adminRouter);
 app.use('/userinterface', userInterfaceRouter);
+app.use('/ai', aiRouter);
 
 // Catch 404 and forward to error handler
 app.use(function (req, res, next) {

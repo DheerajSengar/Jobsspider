@@ -4,6 +4,7 @@ import { Paper, Button, Divider, Typography, Chip, Skeleton, IconButton } from "
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import ShareIcon from '@mui/icons-material/Share';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -709,6 +710,23 @@ export default function JobDetailPage() {
                   Share
                 </Button>
               </div>
+              <Button
+                variant="outlined"
+                fullWidth
+                onClick={() => navigate(`/ai-copilot?jobid=${job.jobid}`)}
+                startIcon={<AutoAwesomeIcon />}
+                style={{
+                  marginTop: 10,
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  borderRadius: 10,
+                  borderColor: '#2563eb',
+                  color: '#2563eb',
+                  fontSize: 13,
+                }}
+              >
+                AI Match & Cover Letter
+              </Button>
             </Paper>
 
             {/* Related Jobs */}

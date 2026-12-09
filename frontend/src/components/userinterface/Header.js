@@ -4,11 +4,11 @@ import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { Button, Menu, MenuItem, IconButton, Divider, Typography, Avatar } from '@mui/material';
-import parse from 'html-react-parser';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import DrawerComponent from './DrawerComponent';
@@ -97,6 +97,9 @@ export default function Header() {
           </Typography>
         </Box>
         <Divider />
+        <MenuItem onClick={() => navigate('/ai-copilot')}>
+          <AutoAwesomeIcon style={{ marginRight: 8, fontSize: 20, color: '#2563eb' }} /> AI Career Copilot
+        </MenuItem>
         <MenuItem onClick={() => navigate('/myjobs')}>
           <BookmarkBorderIcon style={{ marginRight: 8, fontSize: 20, color: '#667eea' }} /> My Jobs
         </MenuItem>
@@ -146,18 +149,52 @@ export default function Header() {
     });
   };
 
-  const setMenuFormat = () => {
-    var str = `<div style="display:flex;flex-direction:column;padding:12px;">`;
-    for (var i = 0; i < menuItems.length;) {
-      const left = menuItems[i++] || '';
-      const right = menuItems[i++] || '';
-      str += `<div style="width:420px; display:flex;flex-direction:row;margin-bottom:6px;">
-                <div style="width:200px;padding:6px 10px; cursor:pointer; font-size:14px;">${left}</div>
-                ${right ? `<div style="border-left:1px solid #e0e0e0;margin:0 10px;"></div><div style="width:200px;padding:6px 10px; cursor:pointer; font-size:14px;">${right}</div>` : ''}
-              </div>`;
+  const handleMenuItemClick = (label) => {
+    handleClose();
+    const lower = label.toLowerCase();
+    if (lower.includes('cover letter')) {
+      navigate('/ai-copilot?mode=cover_letter');
+    } else if (lower.includes('interview')) {
+      navigate('/ai-copilot?mode=interview_prep');
+    } else if (lower.includes('resume')) {
+      navigate('/ai-copilot?mode=match');
+    } else if (lower === 'jobs' || lower === 'others') {
+      navigate('/searchjobs');
+    } else {
+      navigate(`/searchjobs?keyword=${encodeURIComponent(label)}`);
     }
-    str += `</div>`;
-    return parse(str);
+  };
+
+  const setMenuFormat = () => {
+    const rows = [];
+    for (let i = 0; i < menuItems.length; i += 2) {
+      rows.push([menuItems[i], menuItems[i + 1] || '']);
+    }
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', p: 1.5 }}>
+        {rows.map(([left, right], idx) => (
+          <Box key={idx} sx={{ width: 420, display: 'flex', flexDirection: 'row', mb: 0.75 }}>
+            <Box
+              onClick={() => handleMenuItemClick(left)}
+              sx={{ width: 200, px: 1.25, py: 0.75, cursor: 'pointer', fontSize: 14, borderRadius: 1, '&:hover': { bgcolor: '#f1f5f9' } }}
+            >
+              {left}
+            </Box>
+            {right && (
+              <>
+                <Box sx={{ borderLeft: '1px solid #e0e0e0', mx: 1.25 }} />
+                <Box
+                  onClick={() => handleMenuItemClick(right)}
+                  sx={{ width: 200, px: 1.25, py: 0.75, cursor: 'pointer', fontSize: 14, borderRadius: 1, '&:hover': { bgcolor: '#f1f5f9' } }}
+                >
+                  {right}
+                </Box>
+              </>
+            )}
+          </Box>
+        ))}
+      </Box>
+    );
   };
 
   const handleCandidateLogin = () => {
@@ -202,6 +239,31 @@ export default function Header() {
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
+            {!matches && (
+              <Button
+                variant="outlined"
+                startIcon={<AutoAwesomeIcon sx={{ color: '#2563eb' }} />}
+                sx={{
+                  textTransform: 'none',
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  color: '#2563eb',
+                  px: 1.75,
+                  py: 0.9,
+                  borderRadius: 2,
+                  border: '1.5px solid #bfdbfe',
+                  bgcolor: '#eff6ff',
+                  whiteSpace: 'nowrap',
+                  '&:hover': {
+                    bgcolor: '#dbeafe',
+                    borderColor: '#2563eb',
+                  },
+                }}
+                onClick={() => navigate('/ai-copilot')}
+              >
+                AI Copilot
+              </Button>
+            )}
             {!matches && (
               <Button
                 variant="outlined"

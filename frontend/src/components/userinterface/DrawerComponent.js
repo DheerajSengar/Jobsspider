@@ -8,6 +8,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import BusinessIcon from '@mui/icons-material/Business';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -26,7 +27,9 @@ export default function DrawerComponent({
 
   const handleMenuClick = (label) => {
     setOpenDrawer(false);
-    if (label === 'Jobs') {
+    if (label === 'Career Compass') {
+      navigate('/ai-copilot');
+    } else if (label === 'Jobs') {
       navigate('/searchjobs');
     } else {
       navigate(`/searchjobs?keyword=${encodeURIComponent(label)}`);
@@ -49,6 +52,19 @@ export default function DrawerComponent({
       </List>
       <Divider />
       <List>
+        <ListItem disablePadding>
+          <ListItemButton
+            onClick={() => {
+              setOpenDrawer(false);
+              navigate('/ai-copilot');
+            }}
+          >
+            <ListItemIcon>
+              <AutoAwesomeIcon sx={{ color: '#2563eb' }} />
+            </ListItemIcon>
+            <ListItemText primary="AI Career Copilot" />
+          </ListItemButton>
+        </ListItem>
         <ListItem disablePadding>
           <ListItemButton
             onClick={() => {

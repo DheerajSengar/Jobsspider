@@ -7,13 +7,14 @@ var { generateToken, verifyAdmin } = require('../middleware/authMiddleware');
 
 router.post('/check_password', async function (req, res) {
   try {
-    const { emailid, password } = req.body;
-    if (!emailid || !password) {
+    const identifier = String(req.body.emailid || '').trim();
+    const password = req.body.password;
+    if (!identifier || !password) {
       return res.status(400).json({ status: false, message: 'Email/Mobile and password are required' });
     }
 
     const company = await Company.findOne({
-      $or: [{ emailid }, { mobileno: emailid }],
+      $or: [{ emailid: identifier }, { mobileno: identifier }],
     }).lean();
 
     if (!company) {

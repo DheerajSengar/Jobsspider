@@ -225,16 +225,24 @@ async function seedIfEmpty() {
     await Counter.findByIdAndUpdate('skillid', { seq: 9 }, { upsert: true });
   }
 
+  const companyPassword = process.env.INITIAL_COMPANY_PASSWORD || 'company123456';
+  const hashedCompanyPw = await bcrypt.hash(companyPassword, 12);
+
   if ((await Company.countDocuments()) === 0) {
     await Company.insertMany([
-      { companyid: 1, companyname: 'TechCorp India', companyowner: 'Rajesh Kumar', companyaddress: 'Manyata Tech Park, Bengaluru', stateid: 4, cityid: 7, emailid: 'hr@techcorp.com', mobileno: '9876543210', contactperson: 'Priya Sharma', aboutcompany: 'Leading Indian technology company specializing in cloud and enterprise software.', verified: 'Verified', logo: 'spider.png' },
-      { companyid: 2, companyname: 'FinanceHub India', companyowner: 'Amit Patel', companyaddress: 'BKC, Mumbai', stateid: 2, cityid: 4, emailid: 'careers@financehub.com', mobileno: '9876543211', contactperson: 'Neha Gupta', aboutcompany: 'Financial services company providing corporate accounting, GST, and advisory.', verified: 'Verified', logo: 'spider.png' },
-      { companyid: 3, companyname: 'CreativeDesign Studio', companyowner: 'Vikram Singh', companyaddress: 'Connaught Place, New Delhi', stateid: 3, cityid: 6, emailid: 'jobs@creativedesign.com', mobileno: '9876543212', contactperson: 'Anita Desai', aboutcompany: 'Product design studio specializing in UI/UX and brand systems.', verified: 'Verified', logo: 'spider.png' },
-      { companyid: 4, companyname: 'SalesPro Solutions', companyowner: 'Suresh Reddy', companyaddress: 'Guindy, Chennai', stateid: 5, cityid: 8, emailid: 'hiring@salespro.com', mobileno: '9876543213', contactperson: 'Kavitha Raj', aboutcompany: 'Enterprise B2B sales and growth solutions across South India.', verified: 'Verified', logo: 'spider.png' },
-      { companyid: 5, companyname: 'HR Connect', companyowner: 'Meena Krishnan', companyaddress: 'Hinjewadi, Pune', stateid: 2, cityid: 5, emailid: 'recruitment@hrconnect.com', mobileno: '9876543214', contactperson: 'Lakshmi Narayan', aboutcompany: 'Talent acquisition and people-operations partner for Indian startups.', verified: 'Verified', logo: 'spider.png' },
-      { companyid: 6, companyname: 'InnovateTech Solutions', companyowner: 'Anand Mehta', companyaddress: 'HITEC City, Hyderabad', stateid: 7, cityid: 10, emailid: 'careers@innovatetech.com', mobileno: '9876543215', contactperson: 'Sunita Rao', aboutcompany: 'AI and machine learning engineering firm building scalable SaaS tools.', verified: 'Verified', logo: 'spider.png' },
+      { companyid: 1, companyname: 'TechCorp India', companyowner: 'Rajesh Kumar', companyaddress: 'Manyata Tech Park, Bengaluru', stateid: 4, cityid: 7, emailid: 'hr@techcorp.com', mobileno: '9876543210', contactperson: 'Priya Sharma', aboutcompany: 'Leading Indian technology company specializing in cloud and enterprise software.', password: hashedCompanyPw, verified: 'Verified', logo: 'spider.png' },
+      { companyid: 2, companyname: 'FinanceHub India', companyowner: 'Amit Patel', companyaddress: 'BKC, Mumbai', stateid: 2, cityid: 4, emailid: 'careers@financehub.com', mobileno: '9876543211', contactperson: 'Neha Gupta', aboutcompany: 'Financial services company providing corporate accounting, GST, and advisory.', password: hashedCompanyPw, verified: 'Verified', logo: 'spider.png' },
+      { companyid: 3, companyname: 'CreativeDesign Studio', companyowner: 'Vikram Singh', companyaddress: 'Connaught Place, New Delhi', stateid: 3, cityid: 6, emailid: 'jobs@creativedesign.com', mobileno: '9876543212', contactperson: 'Anita Desai', aboutcompany: 'Product design studio specializing in UI/UX and brand systems.', password: hashedCompanyPw, verified: 'Verified', logo: 'spider.png' },
+      { companyid: 4, companyname: 'SalesPro Solutions', companyowner: 'Suresh Reddy', companyaddress: 'Guindy, Chennai', stateid: 5, cityid: 8, emailid: 'hiring@salespro.com', mobileno: '9876543213', contactperson: 'Kavitha Raj', aboutcompany: 'Enterprise B2B sales and growth solutions across South India.', password: hashedCompanyPw, verified: 'Verified', logo: 'spider.png' },
+      { companyid: 5, companyname: 'HR Connect', companyowner: 'Meena Krishnan', companyaddress: 'Hinjewadi, Pune', stateid: 2, cityid: 5, emailid: 'recruitment@hrconnect.com', mobileno: '9876543214', contactperson: 'Lakshmi Narayan', aboutcompany: 'Talent acquisition and people-operations partner for Indian startups.', password: hashedCompanyPw, verified: 'Verified', logo: 'spider.png' },
+      { companyid: 6, companyname: 'InnovateTech Solutions', companyowner: 'Anand Mehta', companyaddress: 'HITEC City, Hyderabad', stateid: 7, cityid: 10, emailid: 'careers@innovatetech.com', mobileno: '9876543215', contactperson: 'Sunita Rao', aboutcompany: 'AI and machine learning engineering firm building scalable SaaS tools.', password: hashedCompanyPw, verified: 'Verified', logo: 'spider.png' },
     ]);
     await Counter.findByIdAndUpdate('companyid', { seq: 6 }, { upsert: true });
+  } else {
+    await Company.updateMany(
+      { $or: [{ password: null }, { password: '' }] },
+      { $set: { password: hashedCompanyPw } }
+    );
   }
 
   const extraJobs = [

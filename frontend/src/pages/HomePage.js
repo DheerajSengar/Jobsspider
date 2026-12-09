@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Box, Divider } from "@mui/material";
+import { Box, Divider, Fab, Tooltip } from "@mui/material";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import { useNavigate } from "react-router-dom";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import Header from "../components/userinterface/Header";
@@ -22,6 +24,7 @@ import SearchJobs from "../components/userinterface/SearchJobs";
 export default function Home() {
   const theme = useTheme();
   const matches = useMediaQuery(theme.breakpoints.up("sm"));
+  const navigate = useNavigate();
 
   const [topCompanies, setTopCompanies] = useState([]);
   const [trendingJobs, setTrendingJobs] = useState([]);
@@ -112,6 +115,30 @@ export default function Home() {
       </ScrollReveal>
 
       <Footer />
+
+      <Tooltip title="Open AI Career Copilot" placement="left">
+        <Fab
+          variant="extended"
+          aria-label="AI Copilot"
+          onClick={() => navigate("/ai-copilot")}
+          sx={{
+            position: "fixed",
+            bottom: { xs: 20, md: 28 },
+            right: { xs: 20, md: 28 },
+            zIndex: 1200,
+            bgcolor: "#0f172a",
+            color: "#ffffff",
+            fontWeight: 700,
+            textTransform: "none",
+            px: 2.25,
+            boxShadow: "0 12px 28px rgba(15, 23, 42, 0.28)",
+            "&:hover": { bgcolor: "#1e293b" },
+          }}
+        >
+          <AutoAwesomeIcon sx={{ mr: 1, color: "#60a5fa", fontSize: 20 }} />
+          AI Copilot
+        </Fab>
+      </Tooltip>
     </Box>
   );
 }

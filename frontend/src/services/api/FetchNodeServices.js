@@ -11,7 +11,10 @@ const serverURL = (
 ).replace(/\/$/, '');
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('token') || localStorage.getItem('adminToken');
+  const token =
+    localStorage.getItem('token') ||
+    localStorage.getItem('adminToken') ||
+    localStorage.getItem('companyToken');
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 

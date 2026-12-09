@@ -2,24 +2,23 @@ import makeStyles from '@mui/styles/makeStyles';
 const useStyles = makeStyles({
     root: {
       width:'100%',
-      height:'100vh',
-    
+      minHeight:'auto',
       fontFamily:'Ubuntu'
     },
     box:{
-       marginTop:50, 
-        width:600,
+        marginTop:16,
+        width:'100%',
+        maxWidth:600,
         height:'auto',
         border:'1px solid #2c3e50',
         borderRadius:5,
         padding:15
     },
     dbox:{
-      marginTop:50, 
-       width:600,
+       marginTop:8,
+       width:'100%',
+       maxWidth:750,
        height:'auto',
-      
-      
        padding:15
    },
     helperTextStyle:{

@@ -10,7 +10,8 @@ const useStyles = makeStyles ({
       fontFamily:'Ubuntu'
     },
     box:{
-        width:1000,
+        width:'100%',
+        maxWidth:1000,
         height:"auto",
         border:'1px solid #636e72',
         borderRadius:5,

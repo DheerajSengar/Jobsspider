@@ -9,6 +9,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import ShowJobsCards from "./pages/jobs/ShowJobsCards"
 import JobDetailPage from "./pages/jobs/JobDetailPage"
 import MyJobsPage from "./pages/jobs/MyJobsPage"
+import AICopilotPage from "./pages/ai/AICopilotPage"
 import Email from "./userinterface/userlogin/Email"
 import ReadyNextPage from "./userinterface/userlogin/ReadyNextPage"
 import EmailVerify from "./userinterface/userlogin/EmailVerify"
@@ -34,6 +35,7 @@ function App() {
           <Route element={<ShowJobsCards />} path="/showjobscards" />
           <Route element={<JobDetailPage />} path="/job/:jobid" />
           <Route element={<MyJobsPage />} path="/myjobs" />
+          <Route element={<AICopilotPage />} path="/ai-copilot" />
           <Route element={<SearchBarMob2 />} path="/searchbarmob2" />
           <Route element={<MainShowFilterJobsComponent />} path="/searchjobs" />
       

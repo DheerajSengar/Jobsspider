@@ -12,12 +12,13 @@ Jobsspider/
 │   ├── app.js                      # Express app & route registration
 │   ├── db/mongo.js                 # Mongoose schemas, counters & Indian seed data
 │   ├── middleware/authMiddleware.js
-│   └── routes/                     # Auth, admin, companies, jobs, userinterface endpoints
+│   └── routes/                     # Auth, admin, companies, jobs, userinterface, AI endpoints
 └── frontend/                       # React 18 + MUI v6 + Redux + React Router SPA
     └── src/
         ├── App.js                  # Top-level routes (public, user login, admin)
         ├── pages/
         │   ├── HomePage.js         # Landing page (Hero, Trending, Companies, Reviews, Employers, App, Resume)
+        │   ├── ai/                 # AI Career Copilot (resume match, cover letter, interview prep, chat)
         │   └── jobs/               # Job search, filter cards, job details, and My Jobs dashboard
         ├── components/
         │   ├── admin/              # Admin title & shared helpers
@@ -49,6 +50,7 @@ flowchart LR
 
 | Feature | Key Files |
 | :--- | :--- |
+| **AI Career Copilot (LLM / NLP)** | `frontend/src/pages/ai/AICopilotPage.js`, `backend/routes/ai.js` |
 | **Candidate My Jobs (Applied & Saved)** | `frontend/src/pages/jobs/MyJobsPage.js`, `backend/routes/userinterface.js` |
 | **Home Page & Layout** | `frontend/src/pages/HomePage.js`, `frontend/src/components/userinterface/Header.js`, `ScrollReveal.jsx`, `Footer.js` |
 | **Hero & Job Search** | `frontend/src/components/userinterface/SearchJobs.js`, `SearchBarComponent.js` |

@@ -52,13 +52,14 @@ export default function CompanyLoginPage() {
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (!emailid || !password) {
+    const trimmedEmail = emailid.trim();
+    if (!trimmedEmail || !password) {
       Swal.fire('Input Required', 'Please enter your Company Email ID and Password.', 'warning');
       return;
     }
 
     setLoading(true);
-    const response = await postData('company/check_password', { emailid, password });
+    const response = await postData('company/check_password', { emailid: trimmedEmail, password });
     setLoading(false);
 
     if (response.status) {
@@ -185,9 +186,22 @@ export default function CompanyLoginPage() {
             </Button>
           </form>
 
-          <div style={{ textAlign: 'center', marginTop: 16 }}>
+          <div style={{ textAlign: 'center', marginTop: 12 }}>
+            <Typography variant="caption" style={{ color: '#4a5568', display: 'block', marginBottom: 8 }}>
+              Demo Company: <strong>hr@techcorp.com</strong> / <strong>company123456</strong>{' '}
+              <Button
+                size="small"
+                onClick={() => {
+                  setEmailid('hr@techcorp.com');
+                  setPassword('company123456');
+                }}
+                style={{ textTransform: 'none', fontWeight: 700, padding: '0 6px', minWidth: 'auto', color: '#667eea' }}
+              >
+                Use Demo
+              </Button>
+            </Typography>
             <Typography variant="body2" style={{ color: '#718096' }}>
-              Don't have an account?{' '}
+              Are you a site administrator?{' '}
               <Button 
                 onClick={() => navigate('/loginpage')}
                 style={{ 
@@ -197,7 +211,7 @@ export default function CompanyLoginPage() {
                   padding: 0 
                 }}
               >
-                Register as Company
+                Admin Login
               </Button>
             </Typography>
           </div>
