@@ -3,19 +3,20 @@ import makeStyles from '@mui/styles/makeStyles'
 const useStyles = makeStyles({
     root:{
         width :'100%',
-        height : '100vh',
+        height : 'auto',
         display : 'flex',
         justifyContent : 'center',
-        alignItems : 'center',
+        alignItems : 'flex-start',
         fontFamily:'ubuntu'
     },
 
     box:{
-        width: 600,
+        width: '100%',
+        maxWidth: 650,
         height : 'auto',
-        border: '1px solid #2c3e50',
-        borderRadius:5,
-        padding:15
+        border: '1px solid #e2e8f0',
+        borderRadius:8,
+        padding:16
     },
     
     helperTextStyle:{
@@ -32,20 +33,19 @@ const useStyles = makeStyles({
 
     roott:{
         width :'100%',
-        height : '100vh',
+        height : 'auto',
         display : 'flex',
-        justifyContent : 'center',
-        alignItems : 'center',
+        justifyContent : 'flex-start',
+        alignItems : 'flex-start',
         fontFamily:'ubuntu'
     },
 
 
     boxx:{
-        width: 550,
+        width: '100%',
         height : 'auto',
-        border: '1px solid #2c3e50',
-        borderRadius:5,
-        padding:15
+        borderRadius:8,
+        padding:0
     },
 })
 

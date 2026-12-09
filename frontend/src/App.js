@@ -1,3 +1,4 @@
+import { ThemeProvider, createTheme } from "@mui/material/styles";
 import LoginPage from "./admin/login/LoginPage";
 import DashboardAdmin from "./admin/login/DashboardAdmin";
 import CompanyVerification from "./admin/companies/CompanyVerification";
@@ -19,8 +20,18 @@ import Mobileotp from "./userinterface/userlogin/Mobileotp"
 import WelcomeBack from "./userinterface/userlogin/WelcomeBack"
 import JobSeeker from "./userinterface/userlogin/JobSeeker"
 import Password  from "./userinterface/userlogin/Password"
+
+const appTheme = createTheme({
+  typography: {
+    fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontSize: 13,
+    htmlFontSize: 14,
+  },
+});
+
 function App() {
   return (
+    <ThemeProvider theme={appTheme}>
     <div style={{ width: "100%" }}>
       <Router>
         <Routes>
@@ -55,6 +66,7 @@ function App() {
         </Routes>
       </Router>
     </div>
+    </ThemeProvider>
   );
 }
 

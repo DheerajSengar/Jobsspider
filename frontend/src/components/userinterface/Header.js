@@ -2,8 +2,7 @@ import { useState } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import { Button, Menu, MenuItem, IconButton, Divider, Typography, Avatar } from '@mui/material';
+import { Button, Menu, MenuItem, IconButton, Divider, Typography, Avatar, Tooltip } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -23,20 +22,9 @@ export default function Header() {
 
   const theme = useTheme();
   const matches = useMediaQuery(theme.breakpoints.down('sm'));
-  const options = {
-    'Jobs': ['Work From Home Jobs', 'Part Time Jobs', 'Freshers Jobs', 'Jobs For Women', 'Full Time Jobs', 'Night Shift Jobs', 'International Jobs', 'Jobs By City', 'Jobs By Department', 'Jobs By Company', 'Jobs By Qualifications', 'Others'],
-    'Career Compass': ['AI Resume Builder', 'AI Resume Checker', 'AI Cover Letter Generator', 'AI Interview'],
-    'Degree': [],
-    'Contest': []
-  };
 
   const [popOpen, setPopOpen] = useState(false);
-  const menuoptions = Object.keys(options);
-
-  const [anchorEl, setAnchorEl] = useState(null);
-  const [menuItems, setMenuItems] = useState([]);
   const [openDrawer, setOpenDrawer] = useState(false);
-  const open = Boolean(anchorEl);
   const [anchorUser, setAnchorUser] = useState(null);
   const openUser = Boolean(anchorUser);
 
@@ -126,76 +114,6 @@ export default function Header() {
     event.stopPropagation();
     setOpenDrawer(true);
   };
-  const handleClick = (event, item) => {
-    setAnchorEl(event.currentTarget);
-    setMenuItems(options[item] || []);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  const mainMenu = () => {
-    return menuoptions.map((item) => {
-      return (
-        <Button
-          key={item}
-          onClick={(event) => handleClick(event, item)}
-          style={{ textTransform: "capitalize", color: '#212529', fontSize: 14, fontWeight: 700 }}
-          endIcon={<KeyboardArrowDownIcon />}
-        >
-          {item}
-        </Button>
-      );
-    });
-  };
-
-  const handleMenuItemClick = (label) => {
-    handleClose();
-    const lower = label.toLowerCase();
-    if (lower.includes('cover letter')) {
-      navigate('/ai-copilot?mode=cover_letter');
-    } else if (lower.includes('interview')) {
-      navigate('/ai-copilot?mode=interview_prep');
-    } else if (lower.includes('resume')) {
-      navigate('/ai-copilot?mode=match');
-    } else if (lower === 'jobs' || lower === 'others') {
-      navigate('/searchjobs');
-    } else {
-      navigate(`/searchjobs?keyword=${encodeURIComponent(label)}`);
-    }
-  };
-
-  const setMenuFormat = () => {
-    const rows = [];
-    for (let i = 0; i < menuItems.length; i += 2) {
-      rows.push([menuItems[i], menuItems[i + 1] || '']);
-    }
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', p: 1.5 }}>
-        {rows.map(([left, right], idx) => (
-          <Box key={idx} sx={{ width: 420, display: 'flex', flexDirection: 'row', mb: 0.75 }}>
-            <Box
-              onClick={() => handleMenuItemClick(left)}
-              sx={{ width: 200, px: 1.25, py: 0.75, cursor: 'pointer', fontSize: 14, borderRadius: 1, '&:hover': { bgcolor: '#f1f5f9' } }}
-            >
-              {left}
-            </Box>
-            {right && (
-              <>
-                <Box sx={{ borderLeft: '1px solid #e0e0e0', mx: 1.25 }} />
-                <Box
-                  onClick={() => handleMenuItemClick(right)}
-                  sx={{ width: 200, px: 1.25, py: 0.75, cursor: 'pointer', fontSize: 14, borderRadius: 1, '&:hover': { bgcolor: '#f1f5f9' } }}
-                >
-                  {right}
-                </Box>
-              </>
-            )}
-          </Box>
-        ))}
-      </Box>
-    );
-  };
 
   const handleCandidateLogin = () => {
     setPopOpen(true);
@@ -203,80 +121,72 @@ export default function Header() {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static" style={{ background: '#ffffff', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', borderBottom: '1px solid #f0f0f0' }}>
-        <Toolbar sx={{ height: 70 }}>
-          <div style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => navigate('/')}>
-            {matches ? <MenuIcon onClick={handleOpenDrawer} style={{ cursor: 'pointer', color: '#667eea', marginRight: 8, fontSize: 28 }} /> : <></>}
-            <img src='/spider.png' style={{ width: 42, height: 42, marginRight: 10 }} alt="JobsSpider Logo" />
-            <Typography variant="h5" style={{ fontWeight: 900, color: '#1a202c', fontFamily: 'Ubuntu', letterSpacing: '-0.5px', fontSize: matches ? '1.2rem' : '1.5rem' }}>
-              Jobs<span style={{ color: '#667eea' }}>Spider</span>
+      <AppBar position="static" elevation={0} sx={{ background: '#ffffff', boxShadow: '0 1px 10px rgba(15, 23, 42, 0.05)', borderBottom: '1px solid #e2e8f0' }}>
+        <Toolbar sx={{ minHeight: { xs: 56, sm: 60 }, px: { xs: 2, md: 3 } }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              cursor: 'pointer',
+              transition: 'opacity 0.2s ease',
+              '&:hover': { opacity: 0.85 },
+            }}
+            onClick={() => navigate('/')}
+          >
+            {matches && (
+              <IconButton
+                size="small"
+                onClick={handleOpenDrawer}
+                aria-label="menu"
+                sx={{ mr: 0.75, color: '#475569', transition: 'background-color 0.2s ease' }}
+              >
+                <MenuIcon sx={{ fontSize: 22 }} />
+              </IconButton>
+            )}
+            <img src='/spider.png' style={{ width: 28, height: 28, marginRight: 8, objectFit: 'contain', borderRadius: 6 }} alt="JobsSpider Logo" />
+            <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a', fontFamily: 'Ubuntu', letterSpacing: '-0.4px', fontSize: matches ? '1.05rem' : '1.22rem' }}>
+              Jobs<span style={{ color: '#2563eb' }}>Spider</span>
             </Typography>
-          </div>
+          </Box>
 
-          {!matches && (
-            <div style={{ marginLeft: 40, display: 'flex', alignItems: 'center', flexGrow: 1 }}>
-              {mainMenu()}
-              <Menu 
-                anchorEl={anchorEl} 
-                open={open} 
-                onClose={handleClose}
-                slotProps={{
-                  paper: {
-                    elevation: 4,
-                    sx: {
-                      borderRadius: 3,
-                      minWidth: 440,
-                      maxHeight: 500,
-                      overflow: 'auto',
-                      boxShadow: '0 10px 40px rgba(0,0,0,0.15)'
-                    }
-                  }
-                }}
-              >
-                {setMenuFormat()}
-              </Menu>
-            </div>
-          )}
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}>
             {!matches && (
-              <Button
-                variant="outlined"
-                startIcon={<AutoAwesomeIcon sx={{ color: '#2563eb' }} />}
-                sx={{
-                  textTransform: 'none',
-                  fontSize: 13.5,
-                  fontWeight: 700,
-                  color: '#2563eb',
-                  px: 1.75,
-                  py: 0.9,
-                  borderRadius: 2,
-                  border: '1.5px solid #bfdbfe',
-                  bgcolor: '#eff6ff',
-                  whiteSpace: 'nowrap',
-                  '&:hover': {
-                    bgcolor: '#dbeafe',
-                    borderColor: '#2563eb',
-                  },
-                }}
-                onClick={() => navigate('/ai-copilot')}
-              >
-                AI Copilot
-              </Button>
+              <Tooltip title="AI Career Copilot">
+                <IconButton
+                  size="small"
+                  aria-label="AI Copilot"
+                  onClick={() => navigate('/ai-copilot')}
+                  sx={{
+                    width: 34,
+                    height: 34,
+                    bgcolor: '#f1f5f9',
+                    color: '#2563eb',
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      bgcolor: '#dbeafe',
+                      transform: 'translateY(-1px)',
+                    },
+                  }}
+                >
+                  <AutoAwesomeIcon sx={{ fontSize: 18 }} />
+                </IconButton>
+              </Tooltip>
             )}
             {!matches && (
               <Button
                 variant="outlined"
+                size="small"
                 sx={{
                   textTransform: 'none',
-                  fontSize: 13.5,
-                  fontWeight: 700,
+                  fontSize: 12.5,
+                  fontWeight: 600,
                   color: '#0f172a',
-                  px: 2,
-                  py: 0.9,
-                  borderRadius: 2,
-                  border: '1.5px solid #cbd5e1',
+                  px: 1.5,
+                  py: 0.55,
+                  borderRadius: 1.75,
+                  border: '1px solid #cbd5e1',
                   whiteSpace: 'nowrap',
+                  transition: 'all 0.2s ease',
                   '&:hover': {
                     bgcolor: '#f8fafc',
                     borderColor: '#0f172a',
@@ -284,7 +194,7 @@ export default function Header() {
                 }}
                 onClick={() => navigate('/companylogin')}
               >
-                Employer / Admin Login
+                Company & Admin Login
               </Button>
             )}
 
@@ -296,13 +206,14 @@ export default function Header() {
                   sx={{
                     textTransform: 'none',
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     bgcolor: '#0f172a',
                     color: '#ffffff',
-                    borderRadius: 2,
-                    px: 1.75,
-                    py: 0.75,
+                    borderRadius: 1.75,
+                    px: 1.5,
+                    py: 0.5,
                     boxShadow: 'none',
+                    transition: 'all 0.2s ease',
                     '&:hover': { bgcolor: '#1e293b' },
                   }}
                   onClick={handleCandidateLogin}
@@ -310,22 +221,24 @@ export default function Header() {
                   Login
                 </Button>
               ) : (
-                <AccountBoxIcon style={{ fontSize: 34, color: '#0f172a', cursor: 'pointer' }} onClick={handleClickUser} />
+                <AccountBoxIcon sx={{ fontSize: 28, color: '#0f172a', cursor: 'pointer' }} onClick={handleClickUser} />
               )
             ) : !isLoggedIn ? (
               <Button
                 variant="contained"
+                size="small"
                 sx={{
                   textTransform: 'none',
-                  fontSize: 13.5,
-                  fontWeight: 700,
+                  fontSize: 12.5,
+                  fontWeight: 600,
                   bgcolor: '#0f172a',
                   color: '#ffffff',
-                  borderRadius: 2,
-                  px: 2.5,
-                  py: 1,
+                  borderRadius: 1.75,
+                  px: 1.75,
+                  py: 0.6,
                   whiteSpace: 'nowrap',
                   boxShadow: 'none',
+                  transition: 'all 0.2s ease',
                   '&:hover': {
                     bgcolor: '#1e293b',
                     boxShadow: 'none',
@@ -337,29 +250,30 @@ export default function Header() {
               </Button>
             ) : (
               <IconButton
+                size="small"
                 onClick={handleClickUser}
                 sx={{
-                  p: 0.5,
+                  p: 0.25,
+                  transition: 'all 0.2s ease',
                   '&:hover': {
                     bgcolor: '#f1f5f9',
                   },
                 }}
               >
                 {location.picture ? (
-                  <Avatar src={location.picture} style={{ width: 38, height: 38, border: '2px solid #0f172a' }} />
+                  <Avatar src={location.picture} sx={{ width: 32, height: 32, border: '1.5px solid #0f172a' }} />
                 ) : (
-                  <Avatar style={{ width: 38, height: 38, backgroundColor: '#0f172a', fontWeight: 700, fontSize: 15 }}>
+                  <Avatar sx={{ width: 32, height: 32, backgroundColor: '#0f172a', fontWeight: 700, fontSize: 13 }}>
                     {(location.username || location.emailaddress || 'U')[0].toUpperCase()}
                   </Avatar>
                 )}
               </IconButton>
             )}
-          </div>
+          </Box>
         </Toolbar>
       </AppBar>
 
       <DrawerComponent
-        options={options}
         open={openDrawer}
         setOpenDrawer={setOpenDrawer}
         isLoggedIn={isLoggedIn}

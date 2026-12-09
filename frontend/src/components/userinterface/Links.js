@@ -9,7 +9,7 @@ export default function Links() {
       title: "Platform",
       items: [
         { label: "Browse All Jobs", path: "/searchjobs" },
-        { label: "Employer / Admin Login", path: "/companylogin" },
+        { label: "Company & Admin Login", path: "/companylogin" },
         { label: "Candidate Sign In", path: "/readynextpage" },
       ],
     },

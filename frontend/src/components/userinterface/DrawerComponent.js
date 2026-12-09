@@ -15,7 +15,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import { useNavigate } from 'react-router-dom';
 
 export default function DrawerComponent({
-  options,
+  options = {},
   open,
   setOpenDrawer,
   isLoggedIn,
@@ -75,7 +75,7 @@ export default function DrawerComponent({
             <ListItemIcon>
               <BusinessIcon sx={{ color: '#0f172a' }} />
             </ListItemIcon>
-            <ListItemText primary="Employer / Admin Login" />
+            <ListItemText primary="Company & Admin Login" />
           </ListItemButton>
         </ListItem>
 

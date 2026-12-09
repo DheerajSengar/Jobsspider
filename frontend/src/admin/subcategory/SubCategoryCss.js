@@ -3,18 +3,17 @@ import makeStyles from '@mui/styles/makeStyles';
 const useStyles = makeStyles ({
     root: {
       width:'100%',
-      height:'100vh',
+      height:'auto',
       display:'flex',
-      justifyContent:'center',
-      alignItems:'center',
+      justifyContent:'flex-start',
+      alignItems:'flex-start',
       fontFamily:'Ubuntu'
     },
     box:{
-        width:700,
+        width:'100%',
         height:"auto",
-        border:'1px solid #636e72',
-        borderRadius:5,
-        padding:10
+        borderRadius:8,
+        padding:0
     },
 
     helperTextStyle:
