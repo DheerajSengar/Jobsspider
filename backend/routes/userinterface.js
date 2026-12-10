@@ -498,4 +498,57 @@ router.get('/related_jobs/:jobid', async function (req, res) {
   }
 });
 
+// Withdraw a submitted job application
+router.delete('/withdraw_application/:jobid', verifyToken, async function (req, res) {
+  try {
+    const jobid = parseNumericId(req.params.jobid);
+    const userid = req.user.userid;
+    if (!jobid || !userid) {
+      return res.status(400).json({ status: false, message: 'Valid Job ID and User ID are required.' });
+    }
+    const deleted = await JobApplication.deleteOne({ jobid, userid });
+    if (!deleted || deleted.deletedCount === 0) {
+      return res.status(404).json({ status: false, message: 'Application not found.' });
+    }
+    res.status(200).json({ status: true, message: 'Application withdrawn successfully.' });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ status: false, message: 'Server error withdrawing application.' });
+  }
+});
+
+// Live platform and job market statistics
+router.get('/platform_stats', async function (_req, res) {
+  try {
+    const [totalJobs, totalCompanies, verifiedCompanies, totalCategories, totalApplications, topCities] = await Promise.all([
+      CompanyJob.countDocuments(),
+      Company.countDocuments(),
+      Company.countDocuments({ verified: 'Verified' }),
+      Category.countDocuments(),
+      JobApplication.countDocuments(),
+      CompanyJob.aggregate([
+        { $match: { worklocationcity: { $exists: true, $ne: '' } } },
+        { $group: { _id: '$worklocationcity', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 5 },
+        { $project: { _id: 0, city: '$_id', count: 1 } },
+      ]),
+    ]);
+    res.status(200).json({
+      status: true,
+      data: {
+        totalJobs,
+        totalCompanies,
+        verifiedCompanies,
+        totalCategories,
+        totalApplications,
+        topCities,
+      },
+    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ status: false, message: 'Server error fetching platform statistics.' });
+  }
+});
+
 module.exports = router;
